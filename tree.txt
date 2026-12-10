@@ -25,26 +25,27 @@ butterfly-effect/
 |   |-- scripts/
 |   |   \-- cold-start.mjs
 |   |-- src/
-|   |   |-- app/
-|   |   |   |-- app-effects.tsx
+|   |   |-- app-core/
 |   |   |   |-- app-provider.tsx
+|   |   |   |-- browser-policies.tsx
 |   |   |   |-- client-only.tsx
+|   |   |   |-- deferred-preloaders.tsx
 |   |   |   |-- error-boundary.tsx
 |   |   |   |-- main.tsx
+|   |   |   |-- notice-banners.tsx
 |   |   |   |-- notices.ts
 |   |   |   |-- session.ts
 |   |   |   |-- state/
-|   |   |   |   |-- __tests__/
-|   |   |   |   |   \-- survey-data-utils.test.ts
-|   |   |   |   |-- canvas-runtime-store.ts
-|   |   |   |   |-- identity-context.ts
-|   |   |   |   |-- preferences-context.ts
-|   |   |   |   |-- survey-data-store.ts
-|   |   |   |   |-- survey-data-utils.ts
-|   |   |   |   |-- ui-store.ts
-|   |   |   |   |-- useIdentityState.ts
-|   |   |   |   \-- usePreferencesState.ts
-|   |   |   \-- ui/
+|   |   |   |   |-- context/
+|   |   |   |   |   |-- identity-context.ts
+|   |   |   |   |   |-- preferences-context.ts
+|   |   |   |   |   |-- useIdentityState.ts
+|   |   |   |   |   \-- usePreferencesState.ts
+|   |   |   |   \-- stores/
+|   |   |   |       |-- canvas-runtime-store.ts
+|   |   |   |       |-- survey-data-store.ts
+|   |   |   |       \-- ui-store.ts
+|   |   |   \-- ui-generics/
 |   |   |       |-- Button.tsx
 |   |   |       |-- HintBanner.tsx
 |   |   |       |-- ListboxShell.tsx
@@ -107,36 +108,36 @@ butterfly-effect/
 |   |   |   |   |   |-- pxiGyp8kv8JHgFVrLPTucHtGOvWDSA.woff
 |   |   |   |   |   |-- pxiGyp8kv8JHgFVrLPTucXtGOvWDSHFF.woff
 |   |   |   |   |   \-- pxiGyp8kv8JHgFVrLPTufntGOvWDSHFF.woff
-|   |   |   |   |-- roboto/
-|   |   |   |   |   |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkaHkaWzU.woff2
-|   |   |   |   |   |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkAnkaWzU.woff2
-|   |   |   |   |   |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkBnka.woff2
-|   |   |   |   |   |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkBXkaWzU.woff2
-|   |   |   |   |   |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkC3kaWzU.woff2
-|   |   |   |   |   |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkCHkaWzU.woff2
-|   |   |   |   |   |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkCnkaWzU.woff2
-|   |   |   |   |   |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkCXkaWzU.woff2
-|   |   |   |   |   |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkenkaWzU.woff2
-|   |   |   |   |   |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3-UBGEe.woff2
-|   |   |   |   |   |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3CUBGEe.woff2
-|   |   |   |   |   |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3GUBGEe.woff2
-|   |   |   |   |   |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3iUBGEe.woff2
-|   |   |   |   |   |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2
-|   |   |   |   |   |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3OUBGEe.woff2
-|   |   |   |   |   |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2
-|   |   |   |   |   |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2
-|   |   |   |   |   \-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2
-|   |   |   |   \-- roboto-serif/
-|   |   |   |       |-- R705jywflP6FLr3gZx7K8UyEVQnyR1E7VN-f51xYuGCQepO9CRLLcmv0wCOC-w0kpEzi.woff2
-|   |   |   |       |-- R705jywflP6FLr3gZx7K8UyEVQnyR1E7VN-f51xYuGCQepO9CRLLcmv0wCOC-w8kpEzi.woff2
-|   |   |   |       |-- R705jywflP6FLr3gZx7K8UyEVQnyR1E7VN-f51xYuGCQepO9CRLLcmv0wCOC-wIkpA.woff2
-|   |   |   |       |-- R705jywflP6FLr3gZx7K8UyEVQnyR1E7VN-f51xYuGCQepO9CRLLcmv0wCOC-wwkpEzi.woff2
-|   |   |   |       |-- R705jywflP6FLr3gZx7K8UyEVQnyR1E7VN-f51xYuGCQepO9CRLLcmv0wCOC-wYkpEzi.woff2
-|   |   |   |       |-- R707jywflP6FLr3gZx7K8UyuXDs9zVwDmXCb8lxYgmuimXPEWoRldX4VgtLDywA8oA.woff2
-|   |   |   |       |-- R707jywflP6FLr3gZx7K8UyuXDs9zVwDmXCb8lxYgmuimXPEWoRldX4VgtLHywA.woff2
-|   |   |   |       |-- R707jywflP6FLr3gZx7K8UyuXDs9zVwDmXCb8lxYgmuimXPEWoRldX4VgtLIywA8oA.woff2
-|   |   |   |       |-- R707jywflP6FLr3gZx7K8UyuXDs9zVwDmXCb8lxYgmuimXPEWoRldX4VgtLJywA8oA.woff2
-|   |   |   |       \-- R707jywflP6FLr3gZx7K8UyuXDs9zVwDmXCb8lxYgmuimXPEWoRldX4VgtLKywA8oA.woff2
+|   |   |   |   |-- roboto-serif/
+|   |   |   |   |   |-- R705jywflP6FLr3gZx7K8UyEVQnyR1E7VN-f51xYuGCQepO9CRLLcmv0wCOC-w0kpEzi.woff2
+|   |   |   |   |   |-- R705jywflP6FLr3gZx7K8UyEVQnyR1E7VN-f51xYuGCQepO9CRLLcmv0wCOC-w8kpEzi.woff2
+|   |   |   |   |   |-- R705jywflP6FLr3gZx7K8UyEVQnyR1E7VN-f51xYuGCQepO9CRLLcmv0wCOC-wIkpA.woff2
+|   |   |   |   |   |-- R705jywflP6FLr3gZx7K8UyEVQnyR1E7VN-f51xYuGCQepO9CRLLcmv0wCOC-wwkpEzi.woff2
+|   |   |   |   |   |-- R705jywflP6FLr3gZx7K8UyEVQnyR1E7VN-f51xYuGCQepO9CRLLcmv0wCOC-wYkpEzi.woff2
+|   |   |   |   |   |-- R707jywflP6FLr3gZx7K8UyuXDs9zVwDmXCb8lxYgmuimXPEWoRldX4VgtLDywA8oA.woff2
+|   |   |   |   |   |-- R707jywflP6FLr3gZx7K8UyuXDs9zVwDmXCb8lxYgmuimXPEWoRldX4VgtLHywA.woff2
+|   |   |   |   |   |-- R707jywflP6FLr3gZx7K8UyuXDs9zVwDmXCb8lxYgmuimXPEWoRldX4VgtLIywA8oA.woff2
+|   |   |   |   |   |-- R707jywflP6FLr3gZx7K8UyuXDs9zVwDmXCb8lxYgmuimXPEWoRldX4VgtLJywA8oA.woff2
+|   |   |   |   |   \-- R707jywflP6FLr3gZx7K8UyuXDs9zVwDmXCb8lxYgmuimXPEWoRldX4VgtLKywA8oA.woff2
+|   |   |   |   \-- roboto/
+|   |   |   |       |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkaHkaWzU.woff2
+|   |   |   |       |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkAnkaWzU.woff2
+|   |   |   |       |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkBnka.woff2
+|   |   |   |       |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkBXkaWzU.woff2
+|   |   |   |       |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkC3kaWzU.woff2
+|   |   |   |       |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkCHkaWzU.woff2
+|   |   |   |       |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkCnkaWzU.woff2
+|   |   |   |       |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkCXkaWzU.woff2
+|   |   |   |       |-- KFO5CnqEu92Fr1Mu53ZEC9_Vu3r1gIhOszmkenkaWzU.woff2
+|   |   |   |       |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3-UBGEe.woff2
+|   |   |   |       |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3CUBGEe.woff2
+|   |   |   |       |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3GUBGEe.woff2
+|   |   |   |       |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3iUBGEe.woff2
+|   |   |   |       |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3KUBGEe.woff2
+|   |   |   |       |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3OUBGEe.woff2
+|   |   |   |       |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMa3yUBA.woff2
+|   |   |   |       |-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMawCUBGEe.woff2
+|   |   |   |       \-- KFO7CnqEu92Fr1ME7kSn66aGLdTylUAMaxKUBGEe.woff2
 |   |   |   |-- legacy-lottie/
 |   |   |   |   |-- hand.json
 |   |   |   |   |-- radio-button.json
@@ -168,6 +169,8 @@ butterfly-effect/
 |   |   |       |   |-- forward.svg
 |   |   |       |   \-- ForwardIcon.tsx
 |   |   |       |-- gui/
+|   |   |       |   |-- arrow-range/
+|   |   |       |   |   \-- arrow_range.svg
 |   |   |       |   |-- asset/
 |   |   |       |   |   \-- asset.svg
 |   |   |       |   |-- brush/
@@ -176,6 +179,10 @@ butterfly-effect/
 |   |   |       |   |   \-- canvas.svg
 |   |   |       |   |-- copy/
 |   |   |       |   |   \-- copy.svg
+|   |   |       |   |-- crop/
+|   |   |       |   |   \-- crop.svg
+|   |   |       |   |-- delete/
+|   |   |       |   |   \-- delete.svg
 |   |   |       |   |-- devices/
 |   |   |       |   |   |-- desktop/
 |   |   |       |   |   |   \-- desktop.svg
@@ -183,6 +190,8 @@ butterfly-effect/
 |   |   |       |   |   |   \-- mobile.svg
 |   |   |       |   |   \-- tablet/
 |   |   |       |   |       \-- tablet.svg
+|   |   |       |   |-- drag/
+|   |   |       |   |   \-- drag.svg
 |   |   |       |   |-- erase/
 |   |   |       |   |   \-- erase.svg
 |   |   |       |   |-- fullscreen/
@@ -191,6 +200,7 @@ butterfly-effect/
 |   |   |       |   |-- grid/
 |   |   |       |   |   |-- grid_off.svg
 |   |   |       |   |   \-- grid_on.svg
+|   |   |       |   |-- GuiIcon.tsx
 |   |   |       |   |-- hide-tooling/
 |   |   |       |   |   |-- collapse.svg
 |   |   |       |   |   \-- expand.svg
@@ -198,6 +208,8 @@ butterfly-effect/
 |   |   |       |   |   \-- horizon.svg
 |   |   |       |   |-- move/
 |   |   |       |   |   \-- move.svg
+|   |   |       |   |-- pointer/
+|   |   |       |   |   \-- pointer.svg
 |   |   |       |   |-- reset/
 |   |   |       |   |   \-- reset.svg
 |   |   |       |   |-- responsive/
@@ -206,10 +218,9 @@ butterfly-effect/
 |   |   |       |   |   \-- select.svg
 |   |   |       |   |-- terminal/
 |   |   |       |   |   \-- terminal.svg
-|   |   |       |   |-- zoom/
-|   |   |       |   |   |-- zoom_in.svg
-|   |   |       |   |   \-- zoom_out.svg
-|   |   |       |   \-- GuiIcon.tsx
+|   |   |       |   \-- zoom/
+|   |   |       |       |-- zoom_in.svg
+|   |   |       |       \-- zoom_out.svg
 |   |   |       |-- info/
 |   |   |       |   |-- info.svg
 |   |   |       |   |-- InfoIcon.tsx
@@ -224,25 +235,79 @@ butterfly-effect/
 |   |   |       |-- play/
 |   |   |       |   |-- pause-play.svg
 |   |   |       |   \-- PlayPauseIcon.tsx
+|   |   |       |-- plus/
+|   |   |       |   |-- plus.svg
+|   |   |       |   \-- PlusIcon.tsx
 |   |   |       |-- search/
 |   |   |       |   |-- search.svg
 |   |   |       |   \-- SearchIcon.tsx
 |   |   |       |-- shared/
 |   |   |       |   \-- rawSvg.ts
-|   |   |       \-- theme/
-|   |   |           |-- dark_mode.svg
-|   |   |           |-- light_mode.svg
-|   |   |           \-- ThemeIcon.tsx
-|   |   |-- canvas-instances/
-|   |   |   |-- CityEntry.tsx
-|   |   |   |-- OnboardingEntry.tsx
-|   |   |   |-- QuestionnaireEntry.tsx
-|   |   |   \-- SpotlightEntry.tsx
+|   |   |       |-- theme/
+|   |   |       |   |-- dark_mode.svg
+|   |   |       |   |-- light_mode.svg
+|   |   |       |   \-- ThemeIcon.tsx
+|   |   |       \-- visualization/
+|   |   |           |-- visualization.svg
+|   |   |           \-- VisualizationIcon.tsx
+|   |   |-- backend/
+|   |   |   |-- cluster/
+|   |   |   |   |-- clusterMode.ts
+|   |   |   |   |-- clusterRateLimit.ts
+|   |   |   |   |-- clusterStats.ts
+|   |   |   |   |-- messages.ts
+|   |   |   |   |-- primary.ts
+|   |   |   |   \-- workerLoadReporter.ts
+|   |   |   |-- env.ts
+|   |   |   |-- index.ts
+|   |   |   |-- load-testing/
+|   |   |   |   |-- loadTestMode.ts
+|   |   |   |   |-- loadTestStats.ts
+|   |   |   |   \-- sseConnectionStats.ts
+|   |   |   |-- routes/
+|   |   |   |   |-- gamificationCopy.ts
+|   |   |   |   |-- infoMedia.ts
+|   |   |   |   |-- saveSoloMessage.ts
+|   |   |   |   |-- saveUserResponse.ts
+|   |   |   |   |-- shared.ts
+|   |   |   |   \-- surveyResponseSse.ts
+|   |   |   |-- security/
+|   |   |   |   |-- editToken.ts
+|   |   |   |   |-- rateLimiter.ts
+|   |   |   |   \-- requestIdentity.ts
+|   |   |   |-- services/
+|   |   |   |   |-- __tests__/
+|   |   |   |   |   |-- responseStore.test.ts
+|   |   |   |   |   \-- snapshotCache.test.ts
+|   |   |   |   |-- responseStore.ts
+|   |   |   |   |-- snapshotCache.ts
+|   |   |   |   |-- sseConnectionHub.ts
+|   |   |   |   |-- surveyResponseSse.ts
+|   |   |   |   \-- surveyResponseSync.ts
+|   |   |   |-- upstreams/
+|   |   |   |   |-- postgres/
+|   |   |   |   |   |-- __tests__/
+|   |   |   |   |   |   \-- surveyResponseRepository.integration.ts
+|   |   |   |   |   |-- config.ts
+|   |   |   |   |   |-- importSanitySurveyResponses.ts
+|   |   |   |   |   |-- migrate.ts
+|   |   |   |   |   |-- pool.ts
+|   |   |   |   |   |-- surveyResponseListener.ts
+|   |   |   |   |   |-- surveyResponseRepository.ts
+|   |   |   |   |   \-- surveyResponseTypes.ts
+|   |   |   |   \-- sanity/
+|   |   |   |       |-- config.ts
+|   |   |   |       \-- readClient.ts
+|   |   |   \-- utils/
+|   |   |       \-- hash.ts
 |   |   |-- client-api/
+|   |   |   |-- mock-gamification-copy/
+|   |   |   |   \-- fallbackCopy.ts
 |   |   |   |-- mock-survey-data/
 |   |   |   |   \-- mockData.ts
 |   |   |   |-- read-api/
 |   |   |   |   |-- config.ts
+|   |   |   |   |-- gamificationCopyPools.ts
 |   |   |   |   |-- surveyResponseStream.ts
 |   |   |   |   \-- surveyStreamStatus.ts
 |   |   |   \-- write-api/
@@ -252,9 +317,12 @@ butterfly-effect/
 |   |   |-- domain/
 |   |   |   \-- survey/
 |   |   |       |-- __tests__/
-|   |   |       |   \-- normalizeSurveyRow.test.ts
+|   |   |       |   |-- normalizeSurveyRow.test.ts
+|   |   |       |   |-- sections.test.ts
+|   |   |       |   \-- survey-data-utils.test.ts
 |   |   |       |-- normalizeSurveyRow.ts
 |   |   |       |-- sections.ts
+|   |   |       |-- survey-data-utils.ts
 |   |   |       \-- types.ts
 |   |   |-- graph-components/
 |   |   |   |-- city-stats/
@@ -298,7 +366,6 @@ butterfly-effect/
 |   |   |       |       \-- useByQuestion.tsx
 |   |   |       |-- footer/
 |   |   |       |   |-- close-footer.tsx
-|   |   |       |   |-- index.tsx
 |   |   |       |   \-- multi-button-footer.tsx
 |   |   |       |-- widgets-header.tsx
 |   |   |       \-- widgets.module.css
@@ -338,21 +405,22 @@ butterfly-effect/
 |   |   |   |   |   |-- useObserverDelay.ts
 |   |   |   |   |   \-- useObserverSpotlight.ts
 |   |   |   |   |-- personal-entry.ts
+|   |   |   |   |-- personalizationScope.tsx
+|   |   |   |   |-- personalizationScopeContextObject.ts
+|   |   |   |   |-- scene.tsx
 |   |   |   |   |-- scene/
 |   |   |   |   |   |-- useDotGraphSceneState.ts
 |   |   |   |   |   |-- useDotPoints.ts
 |   |   |   |   |   |-- usePersonalizationGate.ts
 |   |   |   |   |   \-- usePersonalizationState.ts
-|   |   |   |   |-- scene.tsx
-|   |   |   |   |-- scope/
-|   |   |   |   |   |-- scoping.ts
-|   |   |   |   |   \-- useViewerScope.ts
+|   |   |   |   |-- scoping.ts
 |   |   |   |   |-- tooltip/
 |   |   |   |   |   |-- hitboxCss.ts
 |   |   |   |   |   |-- hoverEvent.ts
 |   |   |   |   |   |-- placement.ts
 |   |   |   |   |   \-- screenSize.ts
 |   |   |   |   |-- types.ts
+|   |   |   |   |-- usePersonalizationScope.ts
 |   |   |   |   |-- utils/
 |   |   |   |   |   |-- dotPoints.ts
 |   |   |   |   |   |-- math.ts
@@ -361,8 +429,18 @@ butterfly-effect/
 |   |   |   |-- gamification/
 |   |   |   |   |-- __tests__/
 |   |   |   |   |   \-- rankLogic.test.ts
-|   |   |   |   |-- gamification-general.tsx
-|   |   |   |   |-- gamification-personal.tsx
+|   |   |   |   |-- gamification-general/
+|   |   |   |   |   |-- index.tsx
+|   |   |   |   |   |-- useEmphasisShadow.ts
+|   |   |   |   |   |-- useGeneralCopy.ts
+|   |   |   |   |   \-- utils.ts
+|   |   |   |   |-- gamification-personal/
+|   |   |   |   |   |-- index.tsx
+|   |   |   |   |   |-- SoloMessageForm.tsx
+|   |   |   |   |   |-- usePersonalizedPanelUi.ts
+|   |   |   |   |   |-- useSoloMessageEditor.ts
+|   |   |   |   |   \-- utils.ts
+|   |   |   |   |-- GamificationCopyPreloader.tsx
 |   |   |   |   \-- rankLogic.ts
 |   |   |   |-- graph.module.css
 |   |   |   |-- GraphDataContext.tsx
@@ -418,8 +496,6 @@ butterfly-effect/
 |   |   |   |   |-- useDisclosure.ts
 |   |   |   |   |-- useEscapeToClose.ts
 |   |   |   |   |-- useFocusTrap.ts
-|   |   |   |   |-- useGamificationPools.ts
-|   |   |   |   |-- useGamificationTextPreload.ts
 |   |   |   |   |-- usePreventPageZoom.ts
 |   |   |   |   |-- useRealMobileViewport.ts
 |   |   |   |   |-- useRelativeScore.ts
@@ -434,11 +510,12 @@ butterfly-effect/
 |   |   |   |-- sentry.ts
 |   |   |   \-- utils/
 |   |   |       |-- __tests__/
-|   |   |       |   |-- live-average.test.ts
+|   |   |       |   |-- average.test.ts
 |   |   |       |   \-- quantize-average.test.ts
+|   |   |       |-- average.ts
 |   |   |       |-- color-and-interpolation.ts
-|   |   |       |-- live-average.ts
 |   |   |       |-- quantize-average.ts
+|   |   |       |-- scheduleIdle.ts
 |   |   |       |-- score.ts
 |   |   |       \-- session-cache.ts
 |   |   |-- navigation/
@@ -461,30 +538,44 @@ butterfly-effect/
 |   |   |       |-- system-color.tsx
 |   |   |       \-- theme-toggle.tsx
 |   |   |-- onboarding/
-|   |   |   |-- canvas-info/
-|   |   |   |   |-- canvas-info.module.css
-|   |   |   |   \-- index.tsx
 |   |   |   |-- canvas-gui/
 |   |   |   |   |-- canvas-gui.module.css
 |   |   |   |   |-- index.tsx
+|   |   |   |   |-- notation/
+|   |   |   |   |   |-- index.tsx
+|   |   |   |   |   |-- lib/
+|   |   |   |   |   |   |-- __tests__/
+|   |   |   |   |   |   |   |-- anchors.test.ts
+|   |   |   |   |   |   |   |-- parse.test.ts
+|   |   |   |   |   |   |   \-- tokenize.test.ts
+|   |   |   |   |   |   |-- anchors.ts
+|   |   |   |   |   |   |-- extract.ts
+|   |   |   |   |   |   |-- highlight.ts
+|   |   |   |   |   |   |-- parse.ts
+|   |   |   |   |   |   |-- schema.ts
+|   |   |   |   |   |   |-- tokenize.ts
+|   |   |   |   |   |   \-- validate.ts
+|   |   |   |   |   |-- notation.module.css
+|   |   |   |   |   |-- rules/
+|   |   |   |   |   |   |-- __tests__/
+|   |   |   |   |   |   |   |-- atmosphere.test.ts
+|   |   |   |   |   |   |   |-- backgrounds.test.ts
+|   |   |   |   |   |   |   |-- padding.test.ts
+|   |   |   |   |   |   |   \-- placements.test.ts
+|   |   |   |   |   |   |-- ambientParticles.ts
+|   |   |   |   |   |   |-- backgrounds.ts
+|   |   |   |   |   |   |-- fog.ts
+|   |   |   |   |   |   |-- foliage.ts
+|   |   |   |   |   |   |-- padding.ts
+|   |   |   |   |   |   \-- placements.ts
+|   |   |   |   |   \-- sections.ts
 |   |   |   |   |-- shared/
+|   |   |   |   |   |-- canvas-ink.ts
+|   |   |   |   |   |-- editor-cursor.ts
 |   |   |   |   |   |-- floating-tools.module.css
 |   |   |   |   |   |-- hover-hint.module.css
 |   |   |   |   |   |-- hover-hint.tsx
 |   |   |   |   |   \-- range-control.module.css
-|   |   |   |   |-- state/
-|   |   |   |   |   |-- editor-state-context.ts
-|   |   |   |   |   \-- editor-state-provider.tsx
-|   |   |   |   |-- workspace/
-|   |   |   |   |   |-- index.tsx
-|   |   |   |   |   |-- keyboard/
-|   |   |   |   |   |   \-- index.ts
-|   |   |   |   |   |-- lib/
-|   |   |   |   |   |   |-- device-canvas-size.ts
-|   |   |   |   |   |   |-- simulated-viewport.ts
-|   |   |   |   |   |   \-- tool-cursor.ts
-|   |   |   |   |   |-- use-workspace-camera.ts
-|   |   |   |   |   \-- workspace.module.css
 |   |   |   |   |-- side-tools/
 |   |   |   |   |   |-- fullscreen/
 |   |   |   |   |   |   \-- index.tsx
@@ -501,45 +592,81 @@ butterfly-effect/
 |   |   |   |   |   |   |-- index.tsx
 |   |   |   |   |   |   \-- reset.module.css
 |   |   |   |   |   \-- side-tools.module.css
-|   |   |   |   \-- top-tools/
-|   |   |   |       |-- assets/
-|   |   |   |       |   |-- assets.module.css
-|   |   |   |       |   \-- index.tsx
-|   |   |   |       |-- drawing/
-|   |   |   |       |   |-- brush/
-|   |   |   |       |   |   \-- index.tsx
-|   |   |   |       |   |-- eraser/
-|   |   |   |       |   |   \-- index.tsx
-|   |   |   |       |   \-- shared/
-|   |   |   |       |       |-- tool-slider-popover.tsx
-|   |   |   |       |       \-- tool-slider.module.css
+|   |   |   |   |-- state/
+|   |   |   |   |   |-- __tests__/
+|   |   |   |   |   |   \-- editorStateStore.test.ts
+|   |   |   |   |   \-- editorStateStore.ts
+|   |   |   |   |-- top-tools/
+|   |   |   |   |   |-- assets/
+|   |   |   |   |   |   |-- assets.module.css
+|   |   |   |   |   |   \-- index.tsx
+|   |   |   |   |   |-- drawing/
+|   |   |   |   |   |   |-- brush/
+|   |   |   |   |   |   |   \-- index.tsx
+|   |   |   |   |   |   |-- eraser/
+|   |   |   |   |   |   |   \-- index.tsx
+|   |   |   |   |   |   \-- shared/
+|   |   |   |   |   |       |-- tool-config.ts
+|   |   |   |   |   |       |-- tool-settings.tsx
+|   |   |   |   |   |       |-- tool-slider-popover.tsx
+|   |   |   |   |   |       \-- tool-slider.module.css
+|   |   |   |   |   |-- index.tsx
+|   |   |   |   |   |-- presets/
+|   |   |   |   |   |   |-- index.tsx
+|   |   |   |   |   |   \-- presets.module.css
+|   |   |   |   |   |-- top-tools.module.css
+|   |   |   |   |   |-- view/
+|   |   |   |   |   |   |-- index.tsx
+|   |   |   |   |   |   \-- view.module.css
+|   |   |   |   |   \-- viewport/
+|   |   |   |   |       |-- device.module.css
+|   |   |   |   |       |-- device.tsx
+|   |   |   |   |       |-- index.tsx
+|   |   |   |   |       |-- rows.module.css
+|   |   |   |   |       |-- rows.tsx
+|   |   |   |   |       \-- viewport.module.css
+|   |   |   |   \-- workspace/
+|   |   |   |       |-- brush-menu.tsx
+|   |   |   |       |-- commit-zones.ts
 |   |   |   |       |-- index.tsx
-|   |   |   |       |-- presets/
-|   |   |   |       |   |-- index.tsx
-|   |   |   |       |   \-- presets.module.css
-|   |   |   |       |-- top-tools.module.css
-|   |   |   |       |-- viewport/
-|   |   |   |       |   |-- device.module.css
-|   |   |   |       |   |-- device.tsx
-|   |   |   |       |   |-- index.tsx
-|   |   |   |       |   |-- rows.module.css
-|   |   |   |       |   |-- rows.tsx
-|   |   |   |       |   \-- viewport.module.css
-|   |   |   |       \-- view/
-|   |   |   |           |-- index.tsx
-|   |   |   |           \-- view.module.css
+|   |   |   |       |-- keyboard/
+|   |   |   |       |   \-- index.ts
+|   |   |   |       |-- lib/
+|   |   |   |       |   |-- __tests__/
+|   |   |   |       |   |   |-- brush.test.ts
+|   |   |   |       |   |   |-- canvas-crop.test.ts
+|   |   |   |       |   |   |-- paint.test.ts
+|   |   |   |       |   |   |-- shape-drag.test.ts
+|   |   |   |       |   |   \-- wheel-zoom.test.ts
+|   |   |   |       |   |-- brush.ts
+|   |   |   |       |   |-- canvas-crop.ts
+|   |   |   |       |   |-- canvas-point.ts
+|   |   |   |       |   |-- device-canvas-size.ts
+|   |   |   |       |   |-- paint.ts
+|   |   |   |       |   |-- shape-drag.ts
+|   |   |   |       |   |-- simulated-viewport.ts
+|   |   |   |       |   \-- wheel-zoom.ts
+|   |   |   |       |-- selection-frame.tsx
+|   |   |   |       |-- use-brush-paint.ts
+|   |   |   |       |-- use-brush-reach.ts
+|   |   |   |       |-- use-shape-drag.ts
+|   |   |   |       |-- use-workspace-camera.ts
+|   |   |   |       \-- workspace.module.css
+|   |   |   |-- canvas-info/
+|   |   |   |   |-- canvas-info.module.css
+|   |   |   |   \-- index.tsx
 |   |   |   |-- index.tsx
 |   |   |   |-- onboarding-info/
 |   |   |   |   |-- index.tsx
 |   |   |   |   |-- onboarding-info.module.css
 |   |   |   |   \-- slides.ts
 |   |   |   |-- questionnaire/
-|   |   |   |   |-- button-input/
-|   |   |   |   |   |-- button-layouts.ts
-|   |   |   |   |   |-- button-questions.ts
-|   |   |   |   |   |-- questionnaire-flow.tsx
-|   |   |   |   |   \-- useQuestionnaireGridLayout.ts
-|   |   |   |   \-- index.ts
+|   |   |   |   |-- index.tsx
+|   |   |   |   |-- questions-lookup.ts
+|   |   |   |   \-- resolve-layout/
+|   |   |   |       |-- index.ts
+|   |   |   |       |-- layout-lookup.ts
+|   |   |   |       \-- useQuestionnaireGridLayout.ts
 |   |   |   |-- role-picker/
 |   |   |   |   |-- index.tsx
 |   |   |   |   |-- role-picker.module.css
@@ -555,11 +682,18 @@ butterfly-effect/
 |   |   |   |-- renderProfilerStats.ts
 |   |   |   |-- renderProfilerStatsGraph.ts
 |   |   |   \-- rerenderBenchmark.ts
+|   |   |-- scene-canvas-instances/
+|   |   |   |-- CityEntry.tsx
+|   |   |   |-- OnboardingEntry.tsx
+|   |   |   |-- QuestionnaireEntry.tsx
+|   |   |   \-- SpotlightEntry.tsx
 |   |   |-- scene-canvas/
-|   |   |   |-- EngineHost.tsx
 |   |   |   |-- editor-runtime/
-|   |   |   |   |-- index.ts
-|   |   |   |   \-- preview-engine.tsx
+|   |   |   |   |-- editorCanvasDarkMode.ts
+|   |   |   |   |-- editorGridDefaults.ts
+|   |   |   |   |-- EditorRuntimePreview.tsx
+|   |   |   |   \-- index.ts
+|   |   |   |-- EngineHost.tsx
 |   |   |   |-- grid-layout/
 |   |   |   |   |-- __tests__/
 |   |   |   |   |   |-- buildGrid.test.ts
@@ -573,8 +707,7 @@ butterfly-effect/
 |   |   |   |   |-- index.ts
 |   |   |   |   |-- occupancy.ts
 |   |   |   |   |-- resolveCols.ts
-|   |   |   |   |-- uiPlacement.ts
-|   |   |   |   \-- viewportCoords.ts
+|   |   |   |   \-- uiPlacement.ts
 |   |   |   |-- hooks/
 |   |   |   |   |-- sceneFieldSignature.ts
 |   |   |   |   |-- signals/
@@ -597,29 +730,29 @@ butterfly-effect/
 |   |   |   |   |   |-- stops.ts
 |   |   |   |   |   |-- style.ts
 |   |   |   |   |   \-- utils.ts
-|   |   |   |   |-- global-event-driven/
+|   |   |   |   |-- index.ts
+|   |   |   |   |-- item-state/
 |   |   |   |   |   |-- appear.ts
-|   |   |   |   |   |-- apply.ts
 |   |   |   |   |   |-- hover.ts
 |   |   |   |   |   \-- select.ts
-|   |   |   |   |-- index.ts
 |   |   |   |   |-- lighting/
 |   |   |   |   |   \-- index.ts
 |   |   |   |   |-- particles/
 |   |   |   |   |   |-- index.ts
-|   |   |   |   |   |-- particle-1.ts
-|   |   |   |   |   |-- particle-2.ts
+|   |   |   |   |   |-- particleEmitter.ts
 |   |   |   |   |   |-- perspective/
 |   |   |   |   |   |   |-- index.ts
 |   |   |   |   |   |   |-- particlePerspective.ts
 |   |   |   |   |   |   \-- rowHeightBuckets.ts
+|   |   |   |   |   |-- puffEmitter.ts
 |   |   |   |   |   |-- store.ts
 |   |   |   |   |   |-- types.ts
 |   |   |   |   |   \-- utils.ts
 |   |   |   |   |-- projection/
 |   |   |   |   |   \-- index.ts
-|   |   |   |   |-- render-pass.ts
+|   |   |   |   |-- renderPass.ts
 |   |   |   |   \-- shape-modifiers/
+|   |   |   |       |-- applyShapeMods.ts
 |   |   |   |       |-- displacement.ts
 |   |   |   |       |-- fit.ts
 |   |   |   |       |-- index.ts
@@ -631,7 +764,7 @@ butterfly-effect/
 |   |   |   |       \-- types.ts
 |   |   |   |-- multi-canvas-setup/
 |   |   |   |   \-- hostDefs.ts
-|   |   |   |-- offscreen-shape-surface.ts
+|   |   |   |-- offscreenShapeSurface.ts
 |   |   |   |-- README.md
 |   |   |   |-- runtime/
 |   |   |   |   |-- debug/
@@ -643,6 +776,8 @@ butterfly-effect/
 |   |   |   |   |   |-- index.ts
 |   |   |   |   |   \-- placementAuthoring.ts
 |   |   |   |   |-- engine/
+|   |   |   |   |   |-- __tests__/
+|   |   |   |   |   |   \-- itemLifecycle.test.ts
 |   |   |   |   |   |-- field.ts
 |   |   |   |   |   |-- itemLifecycle.ts
 |   |   |   |   |   |-- loop.ts
@@ -652,8 +787,11 @@ butterfly-effect/
 |   |   |   |   |   |-- state.ts
 |   |   |   |   |   \-- types.ts
 |   |   |   |   |-- geometry/
+|   |   |   |   |   |-- __tests__/
+|   |   |   |   |   |   \-- hitTest.test.ts
 |   |   |   |   |   |-- bounds.ts
 |   |   |   |   |   |-- gridCache.ts
+|   |   |   |   |   |-- hitTest.ts
 |   |   |   |   |   \-- padding.ts
 |   |   |   |   |-- index.ts
 |   |   |   |   |-- p/
@@ -664,11 +802,11 @@ butterfly-effect/
 |   |   |   |   |   |-- resize.ts
 |   |   |   |   |   \-- viewport.ts
 |   |   |   |   |-- render/
-|   |   |   |   |   |-- cache/
-|   |   |   |   |   |   \-- offscreenCache.ts
 |   |   |   |   |   |-- cache-policy/
 |   |   |   |   |   |   |-- index.ts
 |   |   |   |   |   |   \-- types.ts
+|   |   |   |   |   |-- cache/
+|   |   |   |   |   |   \-- offscreenCache.ts
 |   |   |   |   |   |-- passes/
 |   |   |   |   |   |   |-- ambient-particles/
 |   |   |   |   |   |   |   |-- ambientParticles.ts
@@ -710,7 +848,8 @@ butterfly-effect/
 |   |   |   |   |   |   |   \-- shapeRenderCache.ts
 |   |   |   |   |   |   \-- shared/
 |   |   |   |   |   |       |-- color.ts
-|   |   |   |   |   |       \-- horizon.ts
+|   |   |   |   |   |       |-- horizon.ts
+|   |   |   |   |   |       \-- itemBounds.ts
 |   |   |   |   |   \-- surface.ts
 |   |   |   |   |-- shape-adapter/
 |   |   |   |   |   |-- draw.ts
@@ -721,6 +860,8 @@ butterfly-effect/
 |   |   |   |       |-- easing.ts
 |   |   |   |       \-- transform.ts
 |   |   |   |-- scene-logic/
+|   |   |   |   |-- __tests__/
+|   |   |   |   |   \-- zoneSpots.test.ts
 |   |   |   |   |-- candidates.ts
 |   |   |   |   |-- composeField.ts
 |   |   |   |   |-- constraints.ts
@@ -731,22 +872,31 @@ butterfly-effect/
 |   |   |   |   |-- resolveRuntimePlacements.ts
 |   |   |   |   |-- scoring.ts
 |   |   |   |   |-- shapeLightSource.ts
-|   |   |   |   \-- types.ts
+|   |   |   |   |-- types.ts
+|   |   |   |   \-- zoneSpots.ts
 |   |   |   |-- scene-rules/
+|   |   |   |   |-- __tests__/
+|   |   |   |   |   |-- onboarding-copies.test.ts
+|   |   |   |   |   \-- resolver.test.ts
 |   |   |   |   |-- ambient-particles/
 |   |   |   |   |   |-- index.ts
+|   |   |   |   |   |-- onboarding.ts
 |   |   |   |   |   \-- types.ts
 |   |   |   |   |-- backgrounds/
 |   |   |   |   |   |-- city.ts
 |   |   |   |   |   |-- index.ts
+|   |   |   |   |   |-- onboarding.ts
 |   |   |   |   |   |-- questionnaire.ts
 |   |   |   |   |   |-- spotlight.ts
 |   |   |   |   |   |-- start.ts
 |   |   |   |   |   \-- types.ts
 |   |   |   |   |-- canvas-padding/
+|   |   |   |   |   |-- __tests__/
+|   |   |   |   |   |   \-- resolve.test.ts
 |   |   |   |   |   |-- city.ts
 |   |   |   |   |   |-- helpers.ts
 |   |   |   |   |   |-- index.ts
+|   |   |   |   |   |-- onboarding.ts
 |   |   |   |   |   |-- questionnaire.ts
 |   |   |   |   |   |-- resolve.ts
 |   |   |   |   |   |-- spotlight.ts
@@ -754,15 +904,21 @@ butterfly-effect/
 |   |   |   |   |   \-- types.ts
 |   |   |   |   |-- fog/
 |   |   |   |   |   |-- index.ts
+|   |   |   |   |   |-- onboarding.ts
 |   |   |   |   |   \-- types.ts
 |   |   |   |   |-- foliage/
 |   |   |   |   |   |-- index.ts
+|   |   |   |   |   |-- onboarding.ts
 |   |   |   |   |   \-- types.ts
 |   |   |   |   |-- lookup.ts
 |   |   |   |   |-- placement-rules/
+|   |   |   |   |   |-- __tests__/
+|   |   |   |   |   |   \-- editorZones.test.ts
 |   |   |   |   |   |-- city.ts
+|   |   |   |   |   |-- editorZones.ts
 |   |   |   |   |   |-- helpers.ts
 |   |   |   |   |   |-- index.ts
+|   |   |   |   |   |-- onboarding.ts
 |   |   |   |   |   |-- questionnaire.ts
 |   |   |   |   |   |-- spotlight.ts
 |   |   |   |   |   |-- start.ts
@@ -789,7 +945,6 @@ butterfly-effect/
 |   |   |   |       |   \-- index.ts
 |   |   |   |       \-- types.ts
 |   |   |   |-- shapes/
-|   |   |   |   |-- __tests__/
 |   |   |   |   |-- bus.ts
 |   |   |   |   |-- car.ts
 |   |   |   |   |-- carFactory.ts
@@ -817,57 +972,7 @@ butterfly-effect/
 |   |   |       |-- index.ts
 |   |   |       |-- invariant.ts
 |   |   |       \-- validateSceneProfile.ts
-|   |   |-- server/
-|   |   |   |-- cluster/
-|   |   |   |   |-- clusterMode.ts
-|   |   |   |   |-- clusterRateLimit.ts
-|   |   |   |   |-- clusterStats.ts
-|   |   |   |   |-- messages.ts
-|   |   |   |   |-- primary.ts
-|   |   |   |   \-- workerLoadReporter.ts
-|   |   |   |-- env.ts
-|   |   |   |-- index.ts
-|   |   |   |-- load-testing/
-|   |   |   |   |-- loadTestMode.ts
-|   |   |   |   |-- loadTestStats.ts
-|   |   |   |   \-- sseConnectionStats.ts
-|   |   |   |-- routes/
-|   |   |   |   |-- gamificationCopy.ts
-|   |   |   |   |-- infoMedia.ts
-|   |   |   |   |-- saveSoloMessage.ts
-|   |   |   |   |-- saveUserResponse.ts
-|   |   |   |   |-- shared.ts
-|   |   |   |   \-- surveyResponseSse.ts
-|   |   |   |-- security/
-|   |   |   |   |-- editToken.ts
-|   |   |   |   |-- rateLimiter.ts
-|   |   |   |   \-- requestIdentity.ts
-|   |   |   |-- services/
-|   |   |   |   |-- __tests__/
-|   |   |   |   |   |-- responseStore.test.ts
-|   |   |   |   |   \-- snapshotCache.test.ts
-|   |   |   |   |-- responseStore.ts
-|   |   |   |   |-- snapshotCache.ts
-|   |   |   |   |-- sseConnectionHub.ts
-|   |   |   |   |-- surveyResponseSse.ts
-|   |   |   |   \-- surveyResponseSync.ts
-|   |   |   |-- upstreams/
-|   |   |   |   |-- postgres/
-|   |   |   |   |   |-- __tests__/
-|   |   |   |   |   |   \-- surveyResponseRepository.integration.ts
-|   |   |   |   |   |-- config.ts
-|   |   |   |   |   |-- importSanitySurveyResponses.ts
-|   |   |   |   |   |-- migrate.ts
-|   |   |   |   |   |-- pool.ts
-|   |   |   |   |   |-- surveyResponseListener.ts
-|   |   |   |   |   |-- surveyResponseRepository.ts
-|   |   |   |   |   \-- surveyResponseTypes.ts
-|   |   |   |   \-- sanity/
-|   |   |   |       |-- config.ts
-|   |   |   |       \-- readClient.ts
-|   |   |   \-- utils/
-|   |   |       \-- hash.ts
-|   |   |-- server-rendering/
+|   |   |-- server-side-rendering/
 |   |   |   |-- assetManifest.ts
 |   |   |   |-- entry-server.tsx
 |   |   |   \-- streamDocument.tsx
@@ -882,7 +987,7 @@ butterfly-effect/
 |   |   |   |   |-- color.css
 |   |   |   |   |-- spacing-sizing.css
 |   |   |   |   \-- typography.css
-|   |   |   |-- ui/
+|   |   |   |-- ui-generics/
 |   |   |   |   |-- button.css
 |   |   |   |   |-- hint-banner.css
 |   |   |   |   |-- listbox-picker.css
@@ -891,9 +996,6 @@ butterfly-effect/
 |   |   |   \-- ui-system.css
 |   |   |-- vite-env.d.ts
 |   |   \-- workers/
-|   |       |-- particles/
-|   |       |   |-- particle-worker.ts
-|   |       |   \-- worker-host.ts
 |   |       \-- scene/
 |   |           |-- compose-worker-host.ts
 |   |           \-- compose-worker.ts
@@ -901,8 +1003,6 @@ butterfly-effect/
 |   |-- tsconfig.server.json
 |   |-- vite.analyze.ts
 |   \-- vite.config.ts
-|-- bash-scripts
-|-- CLAUDE.md
 |-- gifs+images/
 |   |-- desktop-graph.gif
 |   |-- desktop-onboarding.gif
