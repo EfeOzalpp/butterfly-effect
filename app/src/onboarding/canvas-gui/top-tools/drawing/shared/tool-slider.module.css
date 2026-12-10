@@ -2,44 +2,70 @@
   --size-preview-max: 50px;
   --range-thumb-height: 1.4rem;
 
-  padding: var(--space-md);
+  /* same inset as the Reset Canvas popover's body */
+  padding: var(--container-lg);
 }
 
+/* the sliders (with the brush preview beside them), then the Paint area toggle bar */
 .content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* brush preview on the left, Size and Strength stacked on the right */
+.sliders {
   display: flex;
   align-items: center;
   gap: var(--space-md);
 }
 
-.preview {
-  display: flex;
-  flex: 0 0 var(--size-preview-max);
-  flex-direction: column;
-  align-items: center;
-  min-width: max-content;
-  gap: var(--space-sm);
-}
-
 .previewStage {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
   width: var(--size-preview-max);
   height: var(--size-preview-max);
 }
 
+/* size = the brush's tiles; fill = its strength. The thin ring stays at strength 0 so the
+   size still shows. */
 .previewCircle {
+  --strength-fill: 100%;
+
   display: block;
   flex: 0 0 auto;
   border-radius: 50%;
-  background: var(--ui-text-muted);
-  transition: width 0.1s ease, height 0.1s ease;
+  background: color-mix(in srgb, var(--ui-text-muted) var(--strength-fill), transparent);
+  box-shadow: inset 0 0 0 1px var(--ui-text-muted);
+  transition: width 0.1s ease, height 0.1s ease, background-color 0.1s ease;
 }
 
-.previewValue {
+.fields {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 10rem;
+}
+
+/* "Paint area" / "Erase area" over the Both / Ground / Sky bar, set apart from the sliders above */
+.bandsLabel {
+  /* the Reset Canvas popover's gap between its message and button (minus the column's own gap) */
+  margin-top: calc(var(--space-lg) - var(--space-sm));
   color: var(--ui-text-muted);
   font-family: var(--font-body);
   font-size: var(--type-label-size);
   line-height: var(--type-tight-line);
-  white-space: nowrap;
+}
+
+/* Both / Ground / Sky: a toggle bar under the sliders, the popover's full width */
+.bands {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.band {
+  flex: 1 1 0;
 }

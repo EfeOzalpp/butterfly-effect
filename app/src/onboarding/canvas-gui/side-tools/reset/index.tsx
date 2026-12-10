@@ -5,11 +5,13 @@ import { Popover } from "../../../../app-core/ui-generics/Popover";
 import CloseIcon from "../../../../assets/svg/close/CloseIcon";
 import GuiIcon from "../../../../assets/svg/gui/GuiIcon";
 import { HoverHintTarget } from "../../shared/hover-hint";
+import { useEditorStateStore } from "../../state/editorStateStore";
 import shared from "../side-tools.module.css";
 import styles from "./reset.module.css";
 
 export default function Reset() {
   const [open, setOpen] = useState(false);
+  const resetEditor = useEditorStateStore((s) => s.resetEditor);
   const titleId = useId();
   const descriptionId = useId();
 
@@ -57,7 +59,10 @@ export default function Reset() {
               <Button
                 variant="secondary"
                 baseClassName={styles.proceedButton}
-                onClick={() => { setOpen(false); }}
+                onClick={() => {
+                  resetEditor();
+                  setOpen(false);
+                }}
               >
                 Proceed
               </Button>

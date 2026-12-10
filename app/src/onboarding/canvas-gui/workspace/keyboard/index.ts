@@ -1,38 +1,47 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 
-import { useEditorState, type EditorTool } from "../../state/editor-state-context";
+import { useEditorStateStore, type EditorTool } from "../../state/editorStateStore";
+
+// Space types a space in text fields (e.g. the notation editor) instead of panning.
+function isTypingTarget(target: EventTarget | null) {
+  return target instanceof HTMLElement &&
+    (target.isContentEditable || target.tagName === "TEXTAREA" || target.tagName === "INPUT");
+}
 
 export function useWorkspaceKeyboard() {
-  const { state, dispatch } = useEditorState();
-  const activeToolRef = useRef<EditorTool>(state.activeTool);
+  const activeTool = useEditorStateStore((s) => s.activeTool);
+  const setTool = useEditorStateStore((s) => s.setTool);
+  const activeToolRef = useRef<EditorTool>(activeTool);
   const previousToolRef = useRef<EditorTool | null>(null);
   const pointerInsideRef = useRef(false);
   const spacePressedRef = useRef(false);
 
   useLayoutEffect(() => {
-    activeToolRef.current = state.activeTool;
-  }, [state.activeTool]);
+    activeToolRef.current = activeTool;
+  }, [activeTool]);
 
+  /** Move for a moment (Space, or a middle-button pan); false if it already was */
   const activateMove = useCallback(() => {
-    if (previousToolRef.current !== null) return;
+    if (previousToolRef.current !== null) return false;
 
     previousToolRef.current = activeToolRef.current;
     if (activeToolRef.current !== "move") {
-      dispatch({ type: "set-tool", tool: "move" });
+      setTool("move");
     }
-  }, [dispatch]);
+    return true;
+  }, [setTool]);
 
   const restorePreviousTool = useCallback(() => {
     const previousTool = previousToolRef.current;
     if (previousTool === null) return;
 
     previousToolRef.current = null;
-    dispatch({ type: "set-tool", tool: previousTool });
-  }, [dispatch]);
+    setTool(previousTool);
+  }, [setTool]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== "Space") return;
+      if (event.code !== "Space" || isTypingTarget(event.target)) return;
 
       spacePressedRef.current = true;
       if (!pointerInsideRef.current) return;
@@ -76,5 +85,11 @@ export function useWorkspaceKeyboard() {
     restorePreviousTool();
   }, [restorePreviousTool]);
 
-  return { handlePointerEnter, handlePointerLeave };
+  return {
+    handlePointerEnter,
+    handlePointerLeave,
+    /** switch to Move until releaseMove (as Space does); false if Move was already held */
+    holdMove: activateMove,
+    releaseMove: restorePreviousTool,
+  };
 }

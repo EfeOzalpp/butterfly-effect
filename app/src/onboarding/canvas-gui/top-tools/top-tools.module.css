@@ -1,4 +1,6 @@
 .root {
+  --ui-bg-scroll-fade: var(--ui-bg-surface);
+
   position: relative;
   display: flex;
   flex: 1 1 0;

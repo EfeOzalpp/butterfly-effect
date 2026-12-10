@@ -1,0 +1,282 @@
+/* Notation page: a text page on the workspace plane (pans/zooms with the camera), scrolling within. */
+
+.page {
+  /* syntax palette, derived from the bar-graph and title colours.
+     mixing toward --ui-text darkens in light mode and lightens in dark mode. */
+  --nt-number: color-mix(in srgb, rgb(var(--graph-green-hi-rgb)) 62%, var(--ui-text));
+  --nt-string: color-mix(in srgb, rgb(var(--graph-red-hi-rgb)) 72%, var(--ui-text));
+  --nt-brace: color-mix(in srgb, rgb(var(--graph-yellow-hi-rgb)) 66%, var(--ui-text));
+  --nt-bracket: #5f84b8;
+  --nt-helper: #3f8f94;
+
+  /* shared by the highlighted text and the textarea over it: they must match exactly */
+  --nt-font-size: var(--type-small-size);
+  --nt-line: var(--type-body-line);
+  --nt-pad-block: var(--space-md);
+  --nt-pad-inline: var(--space-lg);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ui-bg-surface);
+  box-shadow: 0 0 0 1px var(--ui-border);
+}
+
+:global(:root[data-theme="dark"]) .page {
+  --nt-number: color-mix(in srgb, rgb(var(--graph-green-hi-rgb)) 80%, var(--ui-text));
+  --nt-string: color-mix(in srgb, rgb(var(--graph-red-hi-rgb)) 80%, var(--ui-text));
+  --nt-brace: color-mix(in srgb, rgb(var(--graph-yellow-hi-rgb)) 85%, var(--ui-text));
+  --nt-bracket: #94c6e6;
+  --nt-helper: #9ce7eb;
+}
+
+.header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+/* on a narrow page the tabs scroll sideways rather than squeeze or wrap */
+.tabs {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tabs > * {
+  flex: 0 0 auto;
+}
+
+/* gives way first: shortens with an ellipsis before the tabs have to scroll */
+.sourcePath {
+  flex: 0 100 auto;
+  min-width: 0;
+  margin-left: auto;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--type-small-size);
+  color: var(--ui-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the tab's panel: optional section-jump bar, then the scrolling text.
+   position: relative pins Save to its top right */
+.body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.anchors {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-lg);
+  min-height: var(--space-lg-3x);
+  /* left edge lines up with the line numbers below */
+  padding: var(--space-sm) var(--space-lg) 0 var(--space-md);
+}
+
+/* two classes to out-rank the global button font rule */
+.anchors .anchor {
+  padding: var(--space-sm) 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--ui-text-muted);
+  font-size: var(--type-small-size);
+  line-height: var(--type-tight-line);
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+/* underline in the text colour: reads clearer than the faint selected green */
+/* between the section links and the links inside the section (e.g. Temperate Desert | Day Night) */
+.anchorDivider {
+  align-self: center;
+  width: 1px;
+  height: 1em;
+  background: var(--ui-border);
+}
+
+.anchors .anchorActive {
+  border-bottom-color: currentColor;
+  color: var(--ui-text);
+}
+
+.anchors .anchor:disabled {
+  opacity: 0.45;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .anchors .anchor:not(:disabled):hover {
+    color: var(--ui-text);
+  }
+}
+
+/* position: relative makes this the offsetParent the jump positions are measured in */
+.scroll {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.missing {
+  margin: 0;
+  padding: var(--space-lg);
+  color: var(--ui-error);
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  min-width: max-content;
+  min-height: 100%;
+}
+
+/* line numbers */
+.gutter {
+  padding: var(--nt-pad-block) 0 var(--space-lg-2x);
+  font-family: var(--font-mono);
+  font-size: var(--nt-font-size);
+  font-weight: var(--font-ui-weight);
+  line-height: var(--nt-line);
+  color: var(--ui-text-muted);
+  text-align: right;
+  user-select: none;
+}
+
+.gutterLine {
+  min-width: 4ch;
+  min-height: 1lh;
+  padding-left: var(--space-md);
+  opacity: 0.55;
+}
+
+.gutterError {
+  color: var(--ui-error);
+  opacity: 1;
+}
+
+/* the highlighted text and the textarea share one grid cell, exactly on top of each other */
+.stack {
+  display: grid;
+}
+
+.highlight,
+.input {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--nt-pad-block) var(--nt-pad-inline) var(--space-lg-2x);
+  border: 0;
+  font-family: var(--font-mono);
+  font-size: var(--nt-font-size);
+  font-weight: var(--font-ui-weight);
+  line-height: var(--nt-line);
+  letter-spacing: normal;
+  tab-size: 2;
+  white-space: pre;
+}
+
+.highlight {
+  color: var(--ui-text);
+  pointer-events: none;
+}
+
+.line {
+  min-height: 1lh;
+}
+
+.input {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  resize: none;
+  outline: none;
+  background: transparent;
+  color: transparent;
+  caret-color: var(--ui-text);
+  cursor: text;
+}
+
+.input::selection {
+  background: color-mix(in srgb, var(--nt-bracket) 30%, transparent);
+}
+
+/* Save: top right of the panel, under the file name. Out of flow so appearing doesn't
+   move the text. Two classes to out-rank .btn-primary's position: relative.
+   Size/colours come from .btn-primary. */
+.body .saveButton {
+  position: absolute;
+  /* spaced down from the header line; it floats over the empty right side of the text */
+  top: var(--space-md);
+  right: var(--space-lg-2x);
+  z-index: 1;
+}
+
+/* errors: below the text, click one to jump to it */
+.errors {
+  flex: 0 1 auto;
+  max-height: 30%;
+  margin: 0;
+  padding: var(--space-sm) 0;
+  overflow: auto;
+  list-style: none;
+  border-top: 1px solid var(--ui-border);
+}
+
+.errorItem {
+  display: flex;
+  gap: var(--space-md);
+  width: 100%;
+  padding: var(--space-sm) var(--space-lg);
+  border: 0;
+  background: transparent;
+  color: var(--ui-text);
+  font-size: var(--type-small-size);
+  text-align: left;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .errorItem:hover {
+    background: var(--ui-bg-surface-hover);
+  }
+}
+
+.errorPos {
+  flex: 0 0 auto;
+  min-width: 5ch;
+  font-family: var(--font-mono);
+  color: var(--ui-error);
+}
+
+/* token roles (highlight.ts) */
+.plain,
+.key,
+.ident { color: inherit; }
+.comment { color: var(--ui-text-muted); font-style: italic; }
+.punct,
+.paren { color: var(--ui-text-muted); }
+.string { color: var(--nt-string); }
+.number,
+.literal { color: var(--nt-number); }
+.brace { color: var(--nt-brace); }
+.bracket { color: var(--nt-bracket); }
+.helper { color: var(--nt-helper); }
+.invalid {
+  color: var(--ui-error);
+  text-decoration: underline wavy var(--ui-error);
+}

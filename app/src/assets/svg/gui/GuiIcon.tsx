@@ -2,9 +2,12 @@ import { useId, useMemo } from "react";
 
 import brushSvg from "./brush/brush.svg?raw";
 import canvasSvg from "./canvas/canvas.svg?raw";
+import cropSvg from "./crop/crop.svg?raw";
+import deleteSvg from "./delete/delete.svg?raw";
 import desktopSvg from "./devices/desktop/desktop.svg?raw";
 import mobileSvg from "./devices/mobile/mobile.svg?raw";
 import tabletSvg from "./devices/tablet/tablet.svg?raw";
+import dragSvg from "./drag/drag.svg?raw";
 import eraseSvg from "./erase/erase.svg?raw";
 import closeFullscreenSvg from "./fullscreen/close_fullscreen.svg?raw";
 import fullscreenSvg from "./fullscreen/fullscreen.svg?raw";
@@ -25,7 +28,10 @@ import { prepareRawSvgMarkup, RAW_SVG_WRAPPER_STYLE } from "../shared/rawSvg";
 const GUI_ICONS = {
   brush: brushSvg,
   canvas: canvasSvg,
+  crop: cropSvg,
+  delete: deleteSvg,
   desktop: desktopSvg,
+  drag: dragSvg,
   mobile: mobileSvg,
   tablet: tabletSvg,
   erase: eraseSvg,

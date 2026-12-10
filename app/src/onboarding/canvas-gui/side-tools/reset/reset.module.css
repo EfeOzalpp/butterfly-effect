@@ -6,7 +6,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-left: var(--space-lg);
+  /* inset on every side so the title and the close X don't sit on the popover's edge */
+  padding: var(--space-md) var(--space-md) var(--space-md) var(--space-lg);
   border-bottom: 1px solid var(--ui-border);
 }
 

@@ -41,3 +41,185 @@
   background: var(--ui-bg-surface);
   box-shadow: 0 0 0 1px var(--ui-border);
 }
+
+/* kept laid out (no 0x0 resize/recompose) but invisible while the notation page is up */
+.canvasCovered {
+  visibility: hidden;
+}
+
+/* crop: covers the canvas (the plane is the canvas's size); only the handles take the pointer */
+.cropFrame {
+  --crop-handle-scale: 1;
+  --crop-hit: calc(24px * var(--crop-handle-scale));
+  --crop-grip-long: calc(48px * var(--crop-handle-scale));
+  --crop-grip-short: calc(8px * var(--crop-handle-scale));
+
+  position: absolute;
+  inset: 0;
+  /* above the canvas mount, which the engine gives z-index 2 */
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: 0 0 0 calc(1px * var(--crop-handle-scale)) var(--ui-text);
+}
+
+/* a strip along the whole side to grab, with a grip drawn in its middle
+   (cursor: the Material arrow_range, set inline so it follows the theme colour) */
+.cropHandle {
+  position: absolute;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.cropHandle::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: var(--crop-grip-short);
+  background: var(--ui-text);
+  box-shadow: 0 0 0 calc(1px * var(--crop-handle-scale)) var(--ui-bg-surface);
+  transform: translate(-50%, -50%);
+  content: "";
+}
+
+.left,
+.right {
+  top: 0;
+  bottom: 0;
+  width: var(--crop-hit);
+}
+
+.left { left: calc(var(--crop-hit) / -2); }
+.right { right: calc(var(--crop-hit) / -2); }
+
+.left::after,
+.right::after {
+  width: var(--crop-grip-short);
+  height: var(--crop-grip-long);
+}
+
+.top,
+.bottom {
+  right: 0;
+  left: 0;
+  height: var(--crop-hit);
+}
+
+.top { top: calc(var(--crop-hit) / -2); }
+.bottom { bottom: calc(var(--crop-hit) / -2); }
+
+.top::after,
+.bottom::after {
+  width: var(--crop-grip-long);
+  height: var(--crop-grip-short);
+}
+
+/* select: a border around the selected shape's footprint (placed in % of the canvas).
+   It and its buttons use the canvas ink (the scene's night/day, set on the viewport). */
+.selectionFrame {
+  --selection-scale: 1;
+
+  position: absolute;
+  /* above the canvas mount (z-index 2), like the crop frame */
+  z-index: 3;
+  box-sizing: border-box;
+  border: calc(2px * var(--selection-scale)) solid var(--canvas-ink, var(--ui-text));
+  box-shadow: 0 0 0 calc(1px * var(--selection-scale)) var(--canvas-halo, var(--ui-bg-surface));
+  pointer-events: none;
+}
+
+/* Delete and Drag, stacked outside the border's right side, from its top */
+.selectionActions {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-left: var(--space-sm);
+  pointer-events: auto;
+  /* same on-screen size at any zoom */
+  transform: scale(var(--selection-scale));
+  transform-origin: top left;
+}
+
+/* just the icon: no box, no hover colour; it grows a little on hover */
+.selectionButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--canvas-ink, var(--ui-text));
+  cursor: pointer;
+  touch-action: none;
+  transition: transform 0.12s ease;
+}
+
+.selectionButton :global(svg.ui-icon) {
+  stroke: none;
+  /* the icon files carry fill="#000000" on the svg itself: take the button's colour instead */
+  fill: currentColor;
+  /* a soft halo in the surface colour keeps it readable over the scene (like the zoom %) */
+  filter: drop-shadow(0 0 2px var(--canvas-halo, var(--ui-bg-surface)));
+}
+
+/* and any inner fill, which the global .ui-icon [fill] would give the app theme's colour */
+.selectionButton :global(svg.ui-icon) [fill] {
+  fill: currentColor;
+}
+
+.selectionButton:focus-visible {
+  outline: 2px solid var(--ui-border-strong);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .selectionButton:hover {
+    transform: scale(1.15);
+  }
+}
+
+/* the zoom ("54%") next to the cursor while the wheel zooms (move / select, fullscreen).
+   left / top are the cursor; the offset clears the 32px cursor. */
+/* Plain text, no box; shows and hides at once, in step with the zoom cursor.
+   A soft halo in the surface colour keeps it readable over the scene. */
+.zoomHint {
+  position: absolute;
+  z-index: 1;
+  color: var(--ui-text);
+  font-family: var(--font-body);
+  font-size: var(--type-h3-size);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 0 4px var(--ui-bg-surface), 0 0 2px var(--ui-bg-surface);
+  pointer-events: none;
+  transform: translate(28px, 8px);
+}
+
+/* brush / eraser settings opened by a right-click: anchored at the click, outside the zoomed
+   plane so it keeps its size. Over it the cursor is the plain one, not the tool's. */
+.brushMenu {
+  position: absolute;
+  z-index: 4;
+  width: 0;
+  height: 0;
+  cursor: var(--editor-cursor-default, default);
+}
+
+/* the popover's anchor: a point with no size */
+.brushMenuPoint {
+  display: block;
+  width: 0;
+  height: 0;
+}
+
+/* notation page sits centred on the plane, so it pans/zooms with the same camera */
+.notationLayer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}

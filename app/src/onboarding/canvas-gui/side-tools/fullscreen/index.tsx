@@ -1,25 +1,28 @@
 import GuiIcon from "../../../../assets/svg/gui/GuiIcon";
 import { HoverHintTarget } from "../../shared/hover-hint";
-import { useEditorState } from "../../state/editor-state-context";
+import { useShallow } from "zustand/react/shallow";
+import { useEditorStateStore } from "../../state/editorStateStore";
 import styles from "../side-tools.module.css";
 
 export default function Fullscreen() {
-  const { state, dispatch } = useEditorState();
-  const label = state.isFullscreen ? "Exit fullscreen" : "Enter fullscreen";
+  const { isFullscreen, setFullscreen } = useEditorStateStore(
+    useShallow((s) => ({ isFullscreen: s.isFullscreen, setFullscreen: s.setFullscreen }))
+  );
+  const label = isFullscreen ? "Exit fullscreen" : "Enter fullscreen";
 
   return (
     <HoverHintTarget copy={label}>
       <button
         type="button"
-        className={`ui-icon-nav-button ${styles.button}${state.isFullscreen ? ` ${styles.buttonActive}` : ""}`}
+        className={`ui-icon-nav-button ${styles.button}${isFullscreen ? ` ${styles.buttonActive}` : ""}`}
         aria-label={label}
-        aria-pressed={state.isFullscreen}
+        aria-pressed={isFullscreen}
         onClick={() => {
-          dispatch({ type: "set-fullscreen", fullscreen: !state.isFullscreen });
+          setFullscreen(!isFullscreen);
         }}
       >
         <GuiIcon
-          name={state.isFullscreen ? "closeFullscreen" : "fullscreen"}
+          name={isFullscreen ? "closeFullscreen" : "fullscreen"}
           className="ui-icon svg-md"
         />
       </button>

@@ -1,11 +1,12 @@
 import GuiIcon from "../../../../../assets/svg/gui/GuiIcon";
 import { HoverHintTarget } from "../../../shared/hover-hint";
-import { useEditorState } from "../../../state/editor-state-context";
+import { useEditorStateStore } from "../../../state/editorStateStore";
 import shared from "../../top-tools.module.css";
 import ToolSliderPopover from "../shared/tool-slider-popover";
 
 export default function Eraser() {
-  const { state, dispatch } = useEditorState();
+  const activeTool = useEditorStateStore((s) => s.activeTool);
+  const setTool = useEditorStateStore((s) => s.setTool);
 
   return (
     <div className={`${shared.group} ${shared.drawingToolGroup}`}>
@@ -17,8 +18,8 @@ export default function Eraser() {
               type="button"
               className={`ui-icon-nav-button ${shared.toolButton}`}
               aria-label="Select eraser"
-              aria-pressed={state.activeTool === "eraser"}
-              onClick={() => { dispatch({ type: "set-tool", tool: "eraser" }); }}
+              aria-pressed={activeTool === "eraser"}
+              onClick={() => { setTool("eraser"); }}
             >
               <GuiIcon name="erase" className="ui-icon svg-md" />
             </button>

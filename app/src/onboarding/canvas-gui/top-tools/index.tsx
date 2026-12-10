@@ -29,7 +29,7 @@ export default function TopTools({
     <div ref={rootRef} className={className} role="group" aria-label="Editor tools">
       <HoverHintProvider containerRef={rootRef} placement="bottom">
         <View floating={floating} />
-        <Viewport />
+        <Viewport floating={floating} />
         <Presets />
         <Brush />
         <Eraser />

@@ -1,6 +1,7 @@
 import { useCallback } from "react";
+import { useShallow } from "zustand/react/shallow";
 
-import { useEditorState, type WorkspaceCamera } from "../state/editor-state-context";
+import { activeCamera, useEditorStateStore, type WorkspaceCamera } from "../state/editorStateStore";
 
 export const MIN_WORKSPACE_ZOOM = 0.25;
 export const MAX_WORKSPACE_ZOOM = 4;
@@ -10,19 +11,18 @@ function clampZoom(zoom: number) {
   return Math.min(MAX_WORKSPACE_ZOOM, Math.max(MIN_WORKSPACE_ZOOM, zoom));
 }
 
+/** the pan / zoom of the view that's up: the canvas and the notation page each keep their own */
 export function useWorkspaceCamera() {
-  const { state, dispatch } = useEditorState();
-  const camera = state.workspaceCamera;
+  const { camera, setActiveCamera } = useEditorStateStore(
+    useShallow((s) => ({ camera: activeCamera(s), setActiveCamera: s.setActiveCamera }))
+  );
 
   const setCamera = useCallback((nextCamera: WorkspaceCamera) => {
-    dispatch({
-      type: "set-workspace-camera",
-      camera: {
-        ...nextCamera,
-        zoom: clampZoom(nextCamera.zoom),
-      },
+    setActiveCamera({
+      ...nextCamera,
+      zoom: clampZoom(nextCamera.zoom),
     });
-  }, [dispatch]);
+  }, [setActiveCamera]);
 
   const zoomBy = useCallback((amount: number) => {
     setCamera({

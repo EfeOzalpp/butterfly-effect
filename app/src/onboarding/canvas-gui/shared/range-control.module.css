@@ -35,7 +35,7 @@
   appearance: none;
   -webkit-appearance: none;
   background: transparent;
-  cursor: pointer;
+  cursor: var(--editor-cursor-pointer, pointer);
   touch-action: none;
 }
 
@@ -73,6 +73,34 @@
 
 .control:hover .slider::-moz-range-track {
   background: color-mix(in srgb, var(--ui-text) 75%, transparent);
+}
+
+/* A labelled slider: name on the left and value on the right, over a full-width slider.
+   The label is inset like the track (--range-inline-inset), so it lines up with it. */
+.field {
+  display: flex;
+  flex-direction: column;
+}
+
+.fieldHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-inline: 0.75rem;
+  color: var(--ui-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--type-label-size);
+  line-height: var(--type-tight-line);
+  white-space: nowrap;
+}
+
+.fieldValue {
+  color: var(--ui-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.field .control {
+  width: 100%;
 }
 
 .slider::-moz-range-thumb {

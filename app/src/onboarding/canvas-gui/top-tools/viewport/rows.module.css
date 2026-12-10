@@ -1,47 +1,25 @@
 .popover {
   --range-thumb-height: 1.4rem;
 
-  min-width: 12rem;
+  min-width: 14rem;
 }
 
+/* same inset as the brush / eraser popover (and the Reset Canvas popover's body) */
 .panel {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
-  padding: var(--space-md);
+  /* the device line sits apart from the sliders, as Paint area does in the brush popover */
+  gap: var(--space-lg);
+  padding: var(--container-lg);
 }
 
-.content {
-  padding-bottom: var(--space-md);
-  border-bottom: 1px solid var(--ui-border);
-  color: var(--ui-text);
-  font-family: var(--font-body);
-  font-size: var(--type-label-size);
-  line-height: var(--type-tight-line);
-  white-space: nowrap;
-}
-
-.content span {
+/* the device name stays bold, as before, so it reads as what the sliders are for */
+.deviceName {
   font-weight: var(--fw-bold);
 }
 
-.rowControl,
-.perspectiveControl {
+.fields {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
   gap: var(--space-sm);
-}
-
-.rowControl {
-  padding-bottom: var(--space-md);
-  border-bottom: 1px solid var(--ui-border);
-}
-
-.rowCount {
-  align-self: flex-start;
-  color: var(--ui-text-muted);
-  font-family: var(--font-body);
-  font-size: var(--type-label-size);
-  line-height: var(--type-tight-line);
 }
