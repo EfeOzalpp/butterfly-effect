@@ -1,4 +1,4 @@
-// modifiers/particles/particle-2.ts
+// modifiers/particles/puffEmitter.ts
 // Reusable puff emitter (snow / smoke / exhaust).
 // Deterministic stratified pool, persistent RNG, edge fades, lifetime fades.
 // Direction presets with angular spread. Dot-only (circles).
@@ -20,13 +20,6 @@ import {
   getPuffEmitterMap,
   type ParticleStore,
 } from "./store";
-import {
-  getLastParticles,
-  isWorkerSupported,
-  PARTICLE_FLOATS_PER_SLOT,
-  sendP2Tick,
-  warnFunctionColor,
-} from "../../../workers/particles/worker-host";
 
 export type PuffDir = "none" | "up" | "down" | "left" | "right";
 
@@ -65,9 +58,6 @@ export interface PuffEmitterOpts {
 
   respawn?: boolean;
   warmStartSec?: number;
-
-  /** Offload physics to the particle web worker. color must be a static RGBA (not a function) when enabled. */
-  useWorker?: boolean;
 }
 
 interface Particle {
@@ -173,82 +163,7 @@ function ensureEmitter(store: ParticleStore, opts: PuffEmitterOpts): EmitterStat
   return st;
 }
 
-function toP2WorkerOpts(opts: PuffEmitterOpts): object {
-  return {
-    rect: opts.rect,
-    dir: opts.dir,
-    spreadAngle: opts.spreadAngle,
-    angle: opts.angle,
-    spawnMode: opts.spawnMode,
-    respawnStratified: opts.respawnStratified,
-    spawn: opts.spawn,
-    speed: opts.speed,
-    accel: opts.accel,
-    gravity: opts.gravity,
-    jitter: opts.jitter,
-    drag: opts.drag,
-    count: opts.count,
-    size: opts.size,
-    sizeHz: opts.sizeHz,
-    lifetime: opts.lifetime,
-    respawn: opts.respawn,
-    warmStartSec: opts.warmStartSec,
-  };
-}
-
-function drawP2FromBuffer(p: ParticleCanvas, opts: PuffEmitterOpts, buf: Float32Array) {
-  const FPP = PARTICLE_FLOATS_PER_SLOT;
-  const count = buf.length / FPP;
-  const fadeInFrac = clamp01(opts.fadeInFrac ?? 0.12);
-  const fadeOutFrac = clamp01(opts.fadeOutFrac ?? 0.25);
-  const ef = opts.edgeFadePx ?? {};
-  const fL = Math.max(0, ef.left ?? 0);
-  const fR = Math.max(0, ef.right ?? 0);
-  const fT = Math.max(0, ef.top ?? 0);
-  const fB = Math.max(0, ef.bottom ?? 0);
-  const depthAlpha = clamp01(opts.depthAlpha ?? 1);
-  const rect = opts.rect;
-  const baseColor: RGBA = (opts.color && typeof opts.color !== "function")
-    ? opts.color
-    : { r: 235, g: 240, b: 245, a: 180 };
-  const aBase = baseColor.a ?? 255;
-
-  p.push();
-  p.noStroke();
-  for (let i = 0; i < count; i++) {
-    const b = i * FPP;
-    const x = buf[b], y = buf[b + 1];
-    const size = buf[b + 4], tLife = buf[b + 6];
-
-    const fIn = fadeInFrac > 0 ? smoothstep01(tLife / Math.max(1e-6, fadeInFrac)) : 1;
-    const fOut = fadeOutFrac > 0 ? smoothstep01((1 - tLife) / Math.max(1e-6, fadeOutFrac)) : 1;
-
-    const eL = fL > 0 ? smoothstep01((x - rect.x) / fL) : 1;
-    const eR = fR > 0 ? smoothstep01((rect.x + rect.w - x) / fR) : 1;
-    const eT = fT > 0 ? smoothstep01((y - rect.y) / fT) : 1;
-    const eB = fB > 0 ? smoothstep01((rect.y + rect.h - y) / fB) : 1;
-
-    let alpha = aBase * fIn * fOut * eL * eR * eT * eB * depthAlpha;
-    alpha = Math.max(0, Math.min(255, alpha));
-
-    p.fill(baseColor.r, baseColor.g, baseColor.b, alpha);
-    p.circle(x, y, size * 2);
-  }
-  p.pop();
-}
-
 export function stepAndDrawPuffs(p: ParticleCanvas, opts: PuffEmitterOpts, dtSec: number) {
-  if (opts.useWorker && isWorkerSupported()) {
-    if (typeof opts.color === "function") {
-      warnFunctionColor(opts.key);
-    } else {
-      sendP2Tick(opts.key, dtSec, toP2WorkerOpts(opts));
-      const buf = getLastParticles(opts.key);
-      if (buf) drawP2FromBuffer(p, opts, buf);
-      return;
-    }
-  }
-
   if (!opts.store) return;
 
   const state = ensureEmitter(opts.store, opts);

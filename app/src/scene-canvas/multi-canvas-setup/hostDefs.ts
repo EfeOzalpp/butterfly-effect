@@ -1,6 +1,6 @@
 // src/scene-canvas/multi-canvas-setup/hostDefs.ts
 
-import { SCENE_RULESETS } from "../scene-rules/registry";
+import { SCENE_RULESET } from "../scene-rules/registry";
 import type { SceneRuleSet } from "../scene-rules/profile";
 import type { SceneLookupKey } from "../scene-rules/lookup";
 import type { DprMode } from "../runtime/platform/viewport";
@@ -47,7 +47,7 @@ export const HOST_DEFS = defineHosts({
     canvasDimensions: { kind: "parent" },
     pauseWhenOffscreen: true,
     pointerHit: true,
-    scene: { lookupKey: "start", ruleset: SCENE_RULESETS.intro },
+    scene: { lookupKey: "start", ruleset: SCENE_RULESET },
   },
 
   questionnaire: {
@@ -60,7 +60,7 @@ export const HOST_DEFS = defineHosts({
     canvasDimensions: { kind: "parent" },
     pauseWhenOffscreen: true,
     pointerHit: false,
-    scene: { lookupKey: "questionnaire", ruleset: SCENE_RULESETS.intro },
+    scene: { lookupKey: "questionnaire", ruleset: SCENE_RULESET },
   },
 
   city: {
@@ -72,7 +72,7 @@ export const HOST_DEFS = defineHosts({
     canvasDimensions: { kind: "viewport" },
     pauseWhenOffscreen: true,
     pointerHit: true,
-    scene: { lookupKey: "city", ruleset: SCENE_RULESETS.city },
+    scene: { lookupKey: "city", ruleset: SCENE_RULESET },
   },
 
   spotlight: {
@@ -82,7 +82,20 @@ export const HOST_DEFS = defineHosts({
     fpsCap: 60,
     canvasDimensions: { kind: "parent" },
     pauseWhenOffscreen: true,
-    scene: { lookupKey: "spotlight", ruleset: SCENE_RULESETS.spotlight },
+    scene: { lookupKey: "spotlight", ruleset: SCENE_RULESET },
+  },
+
+  // Onboarding visual editor preview (EditorRuntimePreview, not EngineHost).
+  onboarding: {
+    mount: "#canvas-editor-preview-root",
+    zIndex: 2,
+    dprMode: "cap2",
+    fpsCap: 60,
+    // Workspace zoom is a CSS transform on an ancestor; layout-box size keeps
+    // that visual scale out of the engine's resize.
+    canvasDimensions: { kind: "parent-layout" },
+    pauseWhenOffscreen: true,
+    scene: { lookupKey: "onboarding", ruleset: SCENE_RULESET },
   },
 } as const);
 

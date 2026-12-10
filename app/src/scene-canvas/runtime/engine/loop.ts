@@ -34,7 +34,7 @@ import {
 } from "../render/passes/shape";
 import { resolveShapeDepthTint } from "../render/passes/depth";
 import { createSceneLightContext } from "../../modifiers/index";
-import { hoverBrightnessAdd } from "../../modifiers/global-event-driven/hover";
+import { hoverBrightnessAdd } from "../../modifiers/item-state/hover";
 
 import { drawItemFromRegistry } from "../shape-adapter/draw";
 import { shapeRegistrySupportsRenderPass, type RuntimeShapeServices } from "../shape-adapter/registry";
@@ -403,6 +403,8 @@ export function createEngineTicker(deps: LoopDeps) {
       {
         enabled: engine.style.debug.grid,
         gridAlpha: engine.style.debug.gridAlpha,
+        cells: engine.style.debug.gridCells,
+        darkMode: engine.style.darkMode,
       }
     );
   }
@@ -427,6 +429,7 @@ export function createEngineTicker(deps: LoopDeps) {
     const sceneLight = createSceneLightContext({
       lightItem,
       darkMode: engine.style.darkMode,
+      preset: engine.style.preset,
       canvasW: surface.p.width,
       canvasH: surface.p.height,
       cell: sceneFrame.grid.cell,
@@ -479,6 +482,7 @@ export function createEngineTicker(deps: LoopDeps) {
       appearStaggerMs: engine.style.appearStaggerMs,
       selectedItemId: engine.inputs.selectedItemId,
       liveStates: effects.liveStates,
+      stableLooks: effects.stableLooks,
       perShapeScale: engine.style.perShapeScale,
       baseR: engine.style.r,
       baseOpts: frame.baseOpts,

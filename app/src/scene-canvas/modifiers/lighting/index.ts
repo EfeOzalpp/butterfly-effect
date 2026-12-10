@@ -13,6 +13,8 @@ interface LightItem {
 interface LightContextOpts extends ProjectionContext {
   lightItem: LightItem | null;
   darkMode: boolean;
+  /** Scene preset (e.g. "desert"); picks that preset's sun/moon light. */
+  preset?: string | null;
   canvasW: number;
   canvasH: number;
 }
@@ -132,8 +134,51 @@ function alphaByte(value: number): number {
   return Math.max(0, Math.min(255, Math.round(value)));
 }
 
+export type SceneLightPreset = Pick<SceneLightContext, "kind" | "intensity" | "lightColor" | "shadowColor">;
+
+const SUN_LIGHT: SceneLightPreset = {
+  kind: "sun",
+  intensity: 1.22,
+  lightColor: { r: 255, g: 222, b: 168 },
+  shadowColor: { r: 88, g: 114, b: 150 },
+};
+
+const MOON_LIGHT: SceneLightPreset = {
+  kind: "moon",
+  intensity: 0.88,
+  lightColor: { r: 198, g: 220, b: 255 },
+  shadowColor: { r: 58, g: 76, b: 108 },
+};
+
+// Desert: deeper amber sunlight to match the redder desert sun, with warmer,
+// dustier shadows instead of temperate's cool blue; a warmer silver moon so
+// moonlit sand doesn't go icy.
+const DESERT_SUN_LIGHT: SceneLightPreset = {
+  kind: "sun",
+  intensity: 1.22,
+  lightColor: { r: 255, g: 204, b: 140 },
+  shadowColor: { r: 112, g: 108, b: 132 },
+};
+
+const DESERT_MOON_LIGHT: SceneLightPreset = {
+  kind: "moon",
+  intensity: 0.88,
+  lightColor: { r: 214, g: 214, b: 236 },
+  shadowColor: { r: 70, g: 72, b: 100 },
+};
+
+/**
+ * Sun (light mode) or moon (dark mode) kind, intensity and colors, per scene
+ * preset. Single source of truth. Scenes without a preset (and graph sprites)
+ * get the default (temperate) light.
+ */
+export function sceneLightPreset(darkMode: boolean, preset?: string | null): SceneLightPreset {
+  if (preset === "desert") return darkMode ? DESERT_MOON_LIGHT : DESERT_SUN_LIGHT;
+  return darkMode ? MOON_LIGHT : SUN_LIGHT;
+}
+
 export function createSceneLightContext(opts: LightContextOpts): SceneLightContext | null {
-  const { lightItem, darkMode, canvasW, canvasH, ...projection } = opts;
+  const { lightItem, darkMode, preset, canvasW, canvasH, ...projection } = opts;
   if (!lightItem) return null;
 
   let sourceX = lightItem.x;
@@ -146,10 +191,9 @@ export function createSceneLightContext(opts: LightContextOpts): SceneLightConte
   }
 
   return {
+    ...sceneLightPreset(darkMode, preset),
     sourceX,
     sourceY,
-    kind: darkMode ? "moon" : "sun",
-    intensity: darkMode ? 0.88 : 1.22,
     paletteClosenessK:
       typeof lightItem.paletteClosenessK === "number"
         ? clamp01(lightItem.paletteClosenessK)
@@ -157,12 +201,6 @@ export function createSceneLightContext(opts: LightContextOpts): SceneLightConte
     sceneW: Math.max(1, canvasW),
     sceneH: Math.max(1, canvasH),
     sceneDiag: Math.max(1, Math.hypot(canvasW, canvasH)),
-    lightColor: darkMode
-      ? { r: 198, g: 220, b: 255 }
-      : { r: 255, g: 222, b: 168 },
-    shadowColor: darkMode
-      ? { r: 58, g: 76, b: 108 }
-      : { r: 88, g: 114, b: 150 },
   };
 }
 
@@ -245,6 +283,30 @@ export function paintPixelLightBands(
 
   p.fill(opts.shadowColor.r, opts.shadowColor.g, opts.shadowColor.b, shadowAlpha);
   p.rect(shadowX, y + 1, shadowW, Math.max(0, h - 2), Math.round(shadowW * 0.35));
+}
+
+interface ShapeClipCanvas extends ShapeLightCanvas {
+  drawingContext: CanvasRenderingContext2D;
+}
+
+// Same bands as paintPixelLightBands, clipped to the oval inscribed in `rect`
+// so the rect-shaped bands do not spill past the oval's curved edge.
+export function paintOvalLightBands(
+  p: ShapeClipCanvas | null | undefined,
+  rect: PixelRect,
+  light: DirectionalLightSample,
+  opts: Omit<PixelBandOptions, "corner">
+): void {
+  const { x, y, w, h } = rect;
+  if (!p || w <= 0 || h <= 0) return;
+
+  const ctx = p.drawingContext;
+  p.push();
+  ctx.beginPath();
+  ctx.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2);
+  ctx.clip();
+  paintPixelLightBands(p, rect, light, { ...opts, corner: 0 });
+  p.pop();
 }
 
 export function paintDirectionalTriangleBands(

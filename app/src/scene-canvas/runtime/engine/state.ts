@@ -10,6 +10,7 @@ import type { LiveState } from "./itemLifecycle";
 import type { SceneSurfaceLifecycleState } from "./sceneSurfaceLifecycle";
 import type { SpotlightSignal } from "../../hooks/signals";
 import type { SceneShapeLightSource } from "../../scene-logic/shapeLightSource";
+import type { ScenePreset } from "../../scene-rules/lookup";
 
 export type EngineShapeLightSource = SceneShapeLightSource;
 
@@ -28,6 +29,8 @@ export interface EngineStyle {
 
   // Environment switches passed down into render/fog/shape behavior.
   darkMode: boolean;
+  // Scene preset (e.g. desert) passed to shapes beside darkMode; null for scenes without presets.
+  preset: ScenePreset | null;
   fog: boolean;
   shapeLightSource: EngineShapeLightSource | null;
 
@@ -59,6 +62,8 @@ export interface EngineEffectState {
   liveStates: Map<string, LiveState>;
   particleStore: ParticleStore;
   sceneSurface: SceneSurfaceLifecycleState;
+  /** StartCanvasEngineOpts.stableLooks */
+  stableLooks: boolean;
 }
 
 // Baseline style. Factories below clone nested objects so engine instances
@@ -78,6 +83,7 @@ export const ENGINE_STYLE_DEFAULT: EngineStyle = {
   // across frames; runtime refreshes are separately capped in runtime/index.ts.
   appearStaggerMs: 1000,
   darkMode: false,
+  preset: null,
   fog: true,
   shapeLightSource: null,
   debug: { ...DEBUG_DEFAULT },

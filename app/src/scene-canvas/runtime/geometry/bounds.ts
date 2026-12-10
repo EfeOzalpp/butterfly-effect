@@ -1,7 +1,7 @@
 // src/scene-canvas/runtime/geometry/bounds.ts
 
 import type { CanvasBounds } from "../../multi-canvas-setup/hostDefs";
-import { getViewportSize } from "../platform/viewport";
+import { getVisualViewportSize } from "../../shared/responsiveness";
 
 /**
  * Resolve canvas pixel size from bounds policy.
@@ -29,5 +29,5 @@ export function resolveBounds(
     };
   }
 
-  return getViewportSize();
+  return getVisualViewportSize();
 }

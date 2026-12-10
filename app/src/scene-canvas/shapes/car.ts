@@ -107,6 +107,16 @@ const CAR_BASE_PALETTE: CarPalette = {
   wheel: { r: 40, g: 40, b: 40 },
 };
 
+// Desert preset: base palette with sand instead of grass (day; see *_DESERT_DARK_PALETTE for night).
+const CAR_DESERT_PALETTE: CarPalette = {
+  ...CAR_BASE_PALETTE,
+  grass: [
+    { r: 206, g: 174, b: 112 },
+    { r: 222, g: 192, b: 130 },
+    { r: 196, g: 164, b: 104 },
+  ],
+};
+
 const CAR_DARK_PALETTE: CarPalette = {
   grass: [
     { r: 52, g: 96, b: 104 },
@@ -147,6 +157,33 @@ const CAR_DARK_PALETTE: CarPalette = {
   wheel: { r: 22, g: 25, b: 31 },
 };
 
+// Desert preset at night: dark palette with moonlit sand instead of grass.
+const CAR_DESERT_DARK_PALETTE: CarPalette = {
+  ...CAR_DARK_PALETTE,
+  grass: [
+    { r: 108, g: 100, b: 84 },
+    { r: 118, g: 108, b: 90 },
+    { r: 100, g: 94,  b: 80 },
+  ],
+  grassByLight: {
+    far: [
+      { r: 122, g: 110, b: 92 },
+      { r: 128, g: 114, b: 96 },
+      { r: 116, g: 106, b: 90 },
+    ],
+    mid: [
+      { r: 112, g: 104, b: 88 },
+      { r: 118, g: 108, b: 92 },
+      { r: 106, g: 98,  b: 84 },
+    ],
+    near: [
+      { r: 104, g: 102, b: 94 },
+      { r: 110, g: 106, b: 96 },
+      { r: 98,  g: 96,  b: 90 },
+    ],
+  },
+};
+
 export function drawCarAsset(
   p: ShapeCanvas,
   cx: number,
@@ -160,7 +197,9 @@ export function drawCarAsset(
   const pass = shapePass(opts);
 
   const darkMode = style.darkMode === true;
-  const pal = style.palette ?? (darkMode ? CAR_DARK_PALETTE : CAR_BASE_PALETTE);
+  const pal = style.palette ?? (darkMode ? (style.preset === "desert" ? CAR_DESERT_DARK_PALETTE : CAR_DARK_PALETTE)
+    : style.preset === "desert" ? CAR_DESERT_PALETTE
+    : CAR_BASE_PALETTE);
   const ex = finiteNumber(style.exposure, 1);
   const ct = finiteNumber(style.contrast, 1);
   const alpha = finiteNumber(style.alpha, 255);
@@ -480,7 +519,9 @@ export function drawCar(
   const pass = shapePass(opts);
 
   const darkMode = style.darkMode === true;
-  const pal = style.palette ?? (darkMode ? CAR_DARK_PALETTE : CAR_BASE_PALETTE);
+  const pal = style.palette ?? (darkMode ? (style.preset === "desert" ? CAR_DESERT_DARK_PALETTE : CAR_DARK_PALETTE)
+    : style.preset === "desert" ? CAR_DESERT_PALETTE
+    : CAR_BASE_PALETTE);
   const ex = finiteNumber(style.exposure, 1);
   const ct = finiteNumber(style.contrast, 1);
   const alpha = finiteNumber(style.alpha, 255);

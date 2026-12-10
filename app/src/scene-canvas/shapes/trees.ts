@@ -15,6 +15,7 @@ import {
   pickLightBandValue,
   mixRgb,
   paintPixelLightBands,
+  paintOvalLightBands,
   paintDirectionalTriangleBands,
   fillRgb,
   finiteNumber,
@@ -176,6 +177,33 @@ const TREES_BASE_PALETTE: TreesPalette = {
   ],
 };
 
+// Desert preset: sand instead of grass, olive/yellowish foliage (day; see *_DESERT_DARK_PALETTE for night).
+const TREES_DESERT_PALETTE: TreesPalette = {
+  ...TREES_BASE_PALETTE,
+  grass: [
+    { r: 212, g: 180, b: 118 },
+    { r: 228, g: 198, b: 136 },
+    { r: 202, g: 170, b: 108 },
+  ],
+  foliage: [
+    { r: 128, g: 156, b: 84  },
+    { r: 112, g: 142, b: 74  },
+    { r: 140, g: 166, b: 90  },
+    { r: 118, g: 134, b: 78  },
+    { r: 150, g: 174, b: 92  },
+    { r: 162, g: 186, b: 100 },
+    { r: 174, g: 196, b: 108 },
+    { r: 188, g: 206, b: 116 },
+  ],
+};
+
+// Desert preset canopy: every tree draws an oval canopy at this fraction of
+// the poplar canopy height (width unchanged).
+const DESERT_CANOPY_HEIGHT_K = 0.6;
+// Desert preset trunk: fraction of the poplar trunk height, so the canopy
+// sits closer to the ground.
+const DESERT_TRUNK_HEIGHT_K = 0.5;
+
 const TREES_DARK_PALETTE: TreesPalette = {
   grass: [
     { r: 52, g: 96,  b: 104 },
@@ -242,6 +270,67 @@ const TREES_DARK_PALETTE: TreesPalette = {
       { r: 66, g: 108, b: 104 },
       { r: 62, g: 106, b: 100 },
       { r: 68, g: 104, b: 106 },
+    ],
+  },
+};
+
+// Desert preset at night: dark palette with moonlit sand and olive foliage.
+const TREES_DESERT_DARK_PALETTE: TreesPalette = {
+  ...TREES_DARK_PALETTE,
+  grass: [
+    { r: 108, g: 100, b: 84 },
+    { r: 118, g: 108, b: 90 },
+    { r: 100, g: 94,  b: 80 },
+  ],
+  grassByLight: {
+    far: [
+      { r: 122, g: 110, b: 92 },
+      { r: 128, g: 114, b: 96 },
+      { r: 116, g: 106, b: 90 },
+    ],
+    mid: [
+      { r: 112, g: 104, b: 88 },
+      { r: 118, g: 108, b: 92 },
+      { r: 106, g: 98,  b: 84 },
+    ],
+    near: [
+      { r: 104, g: 102, b: 94 },
+      { r: 110, g: 106, b: 96 },
+      { r: 98,  g: 96,  b: 90 },
+    ],
+  },
+  foliage: [
+    { r: 84,  g: 92,  b: 62 },
+    { r: 76,  g: 84,  b: 58 },
+    { r: 92,  g: 98,  b: 66 },
+    { r: 70,  g: 76,  b: 56 },
+    { r: 98,  g: 104, b: 70 },
+    { r: 104, g: 110, b: 74 },
+    { r: 110, g: 116, b: 78 },
+    { r: 116, g: 122, b: 82 },
+  ],
+  foliageByLight: {
+    far: [
+      { r: 118, g: 108, b: 80 },
+      { r: 122, g: 104, b: 84 },
+      { r: 110, g: 104, b: 86 },
+      { r: 108, g: 104, b: 88 },
+    ],
+    mid: [
+      { r: 88,  g: 112, b: 72 },
+      { r: 94,  g: 110, b: 74 },
+      { r: 98,  g: 108, b: 78 },
+      { r: 104, g: 112, b: 72 },
+      { r: 108, g: 110, b: 76 },
+      { r: 102, g: 108, b: 80 },
+    ],
+    near: [
+      { r: 76,  g: 100, b: 96 },
+      { r: 82,  g: 100, b: 98 },
+      { r: 72,  g: 102, b: 92 },
+      { r: 92,  g: 104, b: 92 },
+      { r: 88,  g: 102, b: 88 },
+      { r: 94,  g: 102, b: 94 },
     ],
   },
 };
@@ -329,10 +418,12 @@ export function drawTrees(
   const pass = shapePass(opts);
 
   const darkMode = style.darkMode === true;
-  const pal = style.palette ?? (darkMode ? TREES_DARK_PALETTE
+  const pal = style.palette ?? (darkMode ? (style.preset === "desert" ? TREES_DESERT_DARK_PALETTE : TREES_DARK_PALETTE)
+    : style.preset === "desert" ? TREES_DESERT_PALETTE
     : opts.paletteTheme === 'warm' ? TREES_WARM_PALETTE
     : opts.paletteTheme === 'cool' ? TREES_COOL_PALETTE
     : TREES_BASE_PALETTE);
+  const desertCanopy = style.preset === "desert";
   const cell = projection.cell;
   const f = projection.footprint;
   if (!cell || !f) return;
@@ -509,12 +600,14 @@ export function drawTrees(
     const heightBoost = - (rFromKey(k, 'heightOver') * maxOverflow);
     const scaleBias   = 0.95 + rFromKey(k, 'scaleBias') * 0.25;
 
-    if (typePick < 0.5) {
-      /* POPLAR */
+    if (desertCanopy || typePick < 0.5) {
+      /* POPLAR (desert: oval canopy for every tree) */
       const fw = (TREES.poplar.baseWk[0] + (TREES.poplar.baseWk[1] - TREES.poplar.baseWk[0]) * rx) * w * 0.95 * sClamp * canopyWidthScale;
-      const fh = (TREES.poplar.baseHk[0] + (TREES.poplar.baseHk[1] - TREES.poplar.baseHk[0]) * rx) * h * scaleBias * sClamp * canopyHeightScale;
+      const fh = (TREES.poplar.baseHk[0] + (TREES.poplar.baseHk[1] - TREES.poplar.baseHk[0]) * rx) * h * scaleBias * sClamp * canopyHeightScale
+        * (desertCanopy ? DESERT_CANOPY_HEIGHT_K : 1);
       const tw = Math.max(1, Math.round(w * (TREES.poplar.trunkWk[0] + (TREES.poplar.trunkWk[1] - TREES.poplar.trunkWk[0]) * rx) * sClamp * trunkWidthScale));
-      const th = Math.max(2, Math.round(h * (TREES.poplar.trunkHk[0] + (TREES.poplar.trunkHk[1] - TREES.poplar.trunkHk[0]) * rx) * sClamp));
+      const th = Math.max(2, Math.round(h * (TREES.poplar.trunkHk[0] + (TREES.poplar.trunkHk[1] - TREES.poplar.trunkHk[0]) * rx) * sClamp
+        * (desertCanopy ? DESERT_TRUNK_HEIGHT_K : 1)));
       const treeLight = sampleDirectionalLightRect(
         { x: baseX - fw / 2, y: baseY + heightBoost - th - fh, w: fw, h: fh + th },
         style.lightCtx ?? null
@@ -543,9 +636,34 @@ export function drawTrees(
       fillRgb(p, shapeColorForRenderPass(renderPass, trunkLit, maskColor), isDepthMaskPass ? maskAlpha : 255);
       p.rect(-tw/2, -th, tw, th, 2);
 
+      fillRgb(p, shapeColorForRenderPass(renderPass, leavesTint, maskColor), isDepthMaskPass ? maskAlpha : 255);
+      if (desertCanopy) {
+        // foliage oval
+        const ctx = p.drawingContext;
+        ctx.beginPath();
+        ctx.ellipse(0, -th - fh / 2, fw / 2, fh / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        if (shouldDrawColorDetails) {
+          paintOvalLightBands(
+            p,
+            { x: -fw/2, y: -th - fh, w: fw, h: fh },
+            treeLight,
+            {
+              alpha: 255,
+              highlightColor: poplarHighlight,
+              shadowColor: poplarShadow,
+              sideK: 0.40,
+              topK: 0.24,
+              shadowK: 0.18,
+            }
+          );
+        }
+        p.pop();
+        continue;
+      }
+
       // foliage capsule
       const rad = Math.round(Math.min(fw, fh) * TREES.poplar.radiusK);
-      fillRgb(p, shapeColorForRenderPass(renderPass, leavesTint, maskColor), isDepthMaskPass ? maskAlpha : 255);
       p.rect(-fw/2, -th - fh, fw, fh, rad);
       if (shouldDrawColorDetails) {
         paintPixelLightBands(

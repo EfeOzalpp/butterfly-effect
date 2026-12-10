@@ -1,12 +1,10 @@
-// src/scene-canvas/runtime/layout/resize.ts
+// src/scene-canvas/runtime/platform/resize.ts
 
-// D: Declaration code and E: execution code
-import type { PLike } from "../p/makeP";          // (D) type-only import (erased at runtime)
-import type { DprMode } from "./viewport";       // (D) type-only import (erased at runtime)
-import { resolvePixelDensity } from "./viewport"; // (D+E*) import binding declared; module loader may execute that module once
-import { applyCanvasStyle } from "./mount";       // (D+E*) same note as above
+import type { PLike } from "../p/makeP";
+import { resolvePixelDensity, type DprMode } from "./viewport";
+import { applyCanvasStyle } from "./mount";
 
-export type ResizeCleanup = () => void; // (D) type alias only
+export type ResizeCleanup = () => void;
 
 export function installResizeHandlers(opts: {
   parentEl: HTMLElement;

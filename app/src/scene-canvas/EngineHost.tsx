@@ -105,18 +105,16 @@ export function EngineHost({
 
   const viewportKey = useViewportKey(120);
 
-  useSceneField(
-    engine,
-    id,
+  useSceneField(engine, id, {
     liveAvg,
     reservedFootprints,
     viewportKey,
-    spotlight?.index,
+    spotlightIndex: spotlight?.index,
     fog,
     shapeLightSource,
-    hostDef.initialFieldDelayMs,
-    hostDef.initialComposeDelayMs
-  );
+    initialFieldDelayMs: hostDef.initialFieldDelayMs,
+    initialComposeDelayMs: hostDef.initialComposeDelayMs,
+  });
 
   React.useEffect(() => {
     if (!import.meta.env.DEV) return;

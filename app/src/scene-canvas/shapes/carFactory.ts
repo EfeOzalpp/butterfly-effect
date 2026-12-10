@@ -263,6 +263,12 @@ const CAR_FACTORY_BASE_PALETTE: CarFactoryPalette = {
   solarPanel: { r: 180, g: 205, b: 235 },
 };
 
+// Desert preset: base palette with sand instead of grass (day; see *_DESERT_DARK_PALETTE for night).
+const CAR_FACTORY_DESERT_PALETTE: CarFactoryPalette = {
+  ...CAR_FACTORY_BASE_PALETTE,
+  grass: { r: 214, g: 182, b: 120 },
+};
+
 const CAR_FACTORY_DARK_PALETTE: CarFactoryPalette = {
   grass: { r: 80, g: 100, b: 126 },
   building: { r: 114, g: 133, b: 164 },
@@ -271,6 +277,12 @@ const CAR_FACTORY_DARK_PALETTE: CarFactoryPalette = {
   chimney: { r: 94, g: 110, b: 138 },
   roof: { r: 88, g: 102, b: 129 },
   solarPanel: { r: 99, g: 129, b: 180 },
+};
+
+// Desert preset at night: dark palette with moonlit sand instead of grass.
+const CAR_FACTORY_DESERT_DARK_PALETTE: CarFactoryPalette = {
+  ...CAR_FACTORY_DARK_PALETTE,
+  grass: { r: 120, g: 108, b: 92 },
 };
 
 // Local helpers.
@@ -297,7 +309,9 @@ export function drawCarFactory(
   const pass = shapePass(opts);
   const darkMode = style.darkMode === true;
 
-  const pal = style.palette ?? (darkMode ? CAR_FACTORY_DARK_PALETTE : CAR_FACTORY_BASE_PALETTE);
+  const pal = style.palette ?? (darkMode ? (style.preset === "desert" ? CAR_FACTORY_DESERT_DARK_PALETTE : CAR_FACTORY_DARK_PALETTE)
+    : style.preset === "desert" ? CAR_FACTORY_DESERT_PALETTE
+    : CAR_FACTORY_BASE_PALETTE);
   const cell = projection.cell, f = projection.footprint;
   if (!cell || !f) return;
   const seedKey: ShapeSeed = (identity.seedKey ?? identity.seed) ?? `carFactory|${String(f.r0)}:${String(f.c0)}|${String(f.w)}x${String(f.h)}`;

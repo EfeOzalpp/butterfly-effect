@@ -1,4 +1,3 @@
-import type { PLike } from "../../../p/makeP";
 import {
   clearOffscreenEntry,
   createOffscreenCache,
@@ -36,12 +35,7 @@ export function createRowLightCache() {
 
     if (key !== cacheKey) {
       clearOffscreenEntry(entry);
-      const fakeP = {
-        drawingContext: entry.ctx,
-        width: entry.bounds.w,
-        height: entry.bounds.h,
-      } as unknown as PLike;
-      drawRowTopLightOverlay({ p: fakeP, metrics, light, alpha, minRow, maxRowExclusive });
+      drawRowTopLightOverlay({ p: entry.p, metrics, light, alpha, minRow, maxRowExclusive });
       cacheKey = key;
     }
 

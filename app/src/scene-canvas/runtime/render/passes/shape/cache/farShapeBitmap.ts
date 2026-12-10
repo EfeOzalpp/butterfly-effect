@@ -7,28 +7,28 @@ import type { GridMetrics } from "../../../../geometry/gridCache";
 import { createFarShapeCacheDebugTracker } from "../../../../debug";
 import type { FarShapeBitmapCachePolicy } from "../../../cache-policy";
 import {
-  footprintToPx,
   gradientColor,
+  sceneLightPreset,
   VIVID_COLOR_STOPS,
   type SceneLightContext,
 } from "../../../../../modifiers/index";
-import { selectScale } from "../../../../../modifiers/global-event-driven/select";
-import { finiteNumber, type RGB } from "../../../../../shared/math";
+import { selectScale } from "../../../../../modifiers/item-state/select";
+import { finiteNumber, roundedKey, type RGB } from "../../../../../shared/math";
 import { hashString32 } from "../../../../../shared/hash32";
 import {
   shapeLifecycle,
   shapePass,
-  shapeProjection,
   shapeStyle,
 } from "../../../../../shapes/options";
 import { drawItemFromRegistry } from "../../../../shape-adapter/draw";
 import { resolveShapeDepthColor, resolveShapeDepthMaxBlend } from "../../depth";
+import { resolveItemRect, resolvePaddedItemBounds, type ItemBoundsPadding } from "../../shared/itemBounds";
 import {
   liveAvgBucketAvg,
   liveAvgBucketId,
   paletteKey,
+  presetKey,
   rgbKey,
-  rounded,
   shapeBitmapCacheKey,
   shapeBitmapFallbackKey,
 } from "./bitmapKeys";
@@ -57,17 +57,14 @@ interface ShapeBitmapOverlay {
 const TREE_STAMP_VARIANTS = 8;
 const TREE_STAMP_SIZE_BUCKET_PX = 8;
 const TREE_STAMP_LIGHT_COORD_BUCKETS = 8;
-const TREE_STAMP_LIGHT_INTENSITY = {
-  sun: 1.22,
-  moon: 0.88,
-} as const;
 
 function bucketSizePx(value: number) {
   return Math.max(TREE_STAMP_SIZE_BUCKET_PX, Math.round(value / TREE_STAMP_SIZE_BUCKET_PX) * TREE_STAMP_SIZE_BUCKET_PX);
 }
 
-function sharedStampVariantSlot(item: EngineFieldItem) {
-  return hashString32(`${item.shape}|${item.id}`) % TREE_STAMP_VARIANTS;
+// from the item's seed (its look), which is `${shape}|${id}` unless the engine keeps looks
+function sharedStampVariantSlot(item: EngineFieldItem, opts: RuntimeShapeOptions) {
+  return hashString32(String(opts.identity?.seedKey ?? `${item.shape}|${item.id}`)) % TREE_STAMP_VARIANTS;
 }
 
 function suppressCurrentDepthOverlay(opts: RuntimeShapeOptions) {
@@ -101,10 +98,10 @@ function treeStampLightSignature(
   const relY = quantizeTreeLightCoord((light.sourceY - itemBounds.y) / Math.max(1, itemBounds.h));
   return [
     light.kind,
-    rounded(relX, 100),
-    rounded(relY, 100),
-    rounded(light.intensity, 100),
-    rounded(light.paletteClosenessK, 100),
+    roundedKey(relX, 100),
+    roundedKey(relY, 100),
+    roundedKey(light.intensity, 100),
+    roundedKey(light.paletteClosenessK, 100),
   ].join(",");
 }
 
@@ -113,8 +110,9 @@ function makeTreeStampLightContext(args: {
   itemBounds: ShapeBitmapBounds;
   sceneLight: SceneLightContext | null | undefined;
   darkMode: boolean;
+  preset?: string;
 }): SceneLightContext {
-  const { stampBounds, itemBounds, sceneLight, darkMode } = args;
+  const { stampBounds, itemBounds, sceneLight, darkMode, preset: scenePreset } = args;
   const safeW = Math.max(1, stampBounds.w);
   const safeH = Math.max(1, stampBounds.h);
   const relX = sceneLight
@@ -123,40 +121,28 @@ function makeTreeStampLightContext(args: {
   const relY = sceneLight
     ? quantizeTreeLightCoord((sceneLight.sourceY - itemBounds.y) / Math.max(1, itemBounds.h))
     : -0.12;
+  const preset = sceneLightPreset(darkMode, scenePreset);
   return {
     sourceX: safeW * relX,
     sourceY: safeH * relY,
-    kind: sceneLight?.kind ?? (darkMode ? "moon" : "sun"),
-    intensity: sceneLight?.intensity ?? (darkMode ? TREE_STAMP_LIGHT_INTENSITY.moon : TREE_STAMP_LIGHT_INTENSITY.sun),
+    kind: sceneLight?.kind ?? preset.kind,
+    intensity: sceneLight?.intensity ?? preset.intensity,
     paletteClosenessK: sceneLight?.paletteClosenessK ?? 0.55,
     sceneW: safeW,
     sceneH: safeH,
     sceneDiag: Math.max(1, Math.hypot(safeW, safeH)),
-    lightColor: sceneLight?.lightColor ?? (darkMode
-      ? { r: 198, g: 220, b: 255 }
-      : { r: 255, g: 222, b: 168 }),
-    shadowColor: sceneLight?.shadowColor ?? (darkMode
-      ? { r: 58, g: 76, b: 108 }
-      : { r: 88, g: 114, b: 150 }),
+    lightColor: sceneLight?.lightColor ?? preset.lightColor,
+    shadowColor: sceneLight?.shadowColor ?? preset.shadowColor,
   };
 }
 
 function sceneLightForMode(
   light: SceneLightContext | null | undefined,
-  darkMode: boolean
+  darkMode: boolean,
+  preset?: string
 ): SceneLightContext | null {
   if (!light) return null;
-  return {
-    ...light,
-    kind: darkMode ? "moon" : "sun",
-    intensity: darkMode ? TREE_STAMP_LIGHT_INTENSITY.moon : TREE_STAMP_LIGHT_INTENSITY.sun,
-    lightColor: darkMode
-      ? { r: 198, g: 220, b: 255 }
-      : { r: 255, g: 222, b: 168 },
-    shadowColor: darkMode
-      ? { r: 58, g: 76, b: 108 }
-      : { r: 88, g: 114, b: 150 },
-  };
+  return { ...light, ...sceneLightPreset(darkMode, preset) };
 }
 
 function oppositeDepthOverlay(opts: RuntimeShapeOptions, overlay: { color: RGB; blend: number }) {
@@ -178,41 +164,11 @@ function liveAvgKey(liveAvg: number | undefined) {
   return String(liveAvgBucketId(liveAvg));
 }
 
-// Shapes authored with a canopy/crown that rises above their own footprint
-// (see trees.ts TREES.layout.maxOverflowTopK). Padding below is sized off
-// cell size, not footprint height, so multi-row footprints need extra top
-// room or this overflow gets clipped out of the cached bitmap/mask.
-const EXTRA_TOP_PAD_K: Record<string, number> = {
-  trees: 0.5,
-};
+// Bitmaps get a bit more room than depth masks: strokes and glows, not just overhangs.
+const BITMAP_PADDING: ItemBoundsPadding = { rEffK: 0.75, cellK: 0.8 };
 
 function resolveShapeBounds(item: EngineFieldItem, rEff: number, opts: RuntimeShapeOptions): ShapeBitmapBounds | null {
-  const projection = shapeProjection(opts);
-  const cell = finiteNumber(projection.cell, rEff);
-  const cellW = finiteNumber(projection.cellW, cell);
-  const cellH = finiteNumber(projection.cellH, cell);
-
-  const rect = item.footprint
-    ? footprintToPx(item.footprint, projection)
-    : { x: item.x - rEff, y: item.y - rEff, w: rEff * 2, h: rEff * 2 };
-  if (rect.w <= 0 || rect.h <= 0) return null;
-
-  // The cache is item-sized. Padding catches overhangs, strokes, and anti-aliasing.
-  const pad = Math.ceil(Math.max(8, rEff * 0.75, Math.max(cellW, cellH) * 0.8));
-  const topPad = pad + Math.ceil(rect.h * (EXTRA_TOP_PAD_K[item.shape] ?? 0));
-  return {
-    x: Math.floor(rect.x - pad),
-    y: Math.floor(rect.y - topPad),
-    w: Math.ceil(rect.w + pad * 2),
-    h: Math.ceil(rect.h + topPad + pad),
-  };
-}
-
-function resolveShapeRect(item: EngineFieldItem, rEff: number, opts: RuntimeShapeOptions) {
-  const projection = shapeProjection(opts);
-  return item.footprint
-    ? footprintToPx(item.footprint, projection)
-    : { x: item.x - rEff, y: item.y - rEff, w: rEff * 2, h: rEff * 2 };
+  return resolvePaddedItemBounds(item, rEff, opts, BITMAP_PADDING);
 }
 
 function blitWithAppear(
@@ -305,34 +261,36 @@ export function createFarShapeBitmapRenderer(getPolicy: () => FarShapeBitmapCach
     return [
       "tree-stamp-v1",
       item.shape,
-      `v:${String(sharedStampVariantSlot(item))}`,
+      `v:${String(sharedStampVariantSlot(item, opts))}`,
       f ? `fp:${String(f.w)}x${String(f.h)}` : "fp:none",
-      `size:${rounded(stampBounds.w)}x${rounded(stampBounds.h)}`,
+      `size:${roundedKey(stampBounds.w)}x${roundedKey(stampBounds.h)}`,
       liveAvgKey(style.liveAvg),
       String(style.darkMode ? 1 : 0),
-      rounded(style.exposure),
-      rounded(style.contrast),
-      rounded(style.blend),
+      presetKey(style),
+      roundedKey(style.exposure),
+      roundedKey(style.contrast),
+      roundedKey(style.blend),
       paletteKey(style),
       treeStampLightSignature(style.lightCtx, itemBounds),
-      rounded(dpr, 100),
+      roundedKey(dpr, 100),
     ].join("|");
   }
 
   function treeStampFallbackKey(args: {
     item: EngineFieldItem;
+    opts: RuntimeShapeOptions;
     stampBounds: ShapeBitmapBounds;
     dpr: number;
   }) {
-    const { item, stampBounds, dpr } = args;
+    const { item, opts, stampBounds, dpr } = args;
     const f = item.footprint;
     return [
       "tree-stamp-fallback-v1",
       item.shape,
-      `v:${String(sharedStampVariantSlot(item))}`,
+      `v:${String(sharedStampVariantSlot(item, opts))}`,
       f ? `fp:${String(f.w)}x${String(f.h)}` : "fp:none",
-      `size:${rounded(stampBounds.w)}x${rounded(stampBounds.h)}`,
-      rounded(dpr, 100),
+      `size:${roundedKey(stampBounds.w)}x${roundedKey(stampBounds.h)}`,
+      roundedKey(dpr, 100),
     ].join("|");
   }
 
@@ -391,6 +349,7 @@ export function createFarShapeBitmapRenderer(getPolicy: () => FarShapeBitmapCach
       itemBounds,
       sceneLight: sourceStyle.lightCtx,
       darkMode,
+      preset: sourceStyle.preset,
     });
     style.alpha = renderPass === "depthMask" ? 255 : 235;
     const lifecycle = stampBakeOpts.lifecycle ?? (stampBakeOpts.lifecycle = {});
@@ -406,8 +365,9 @@ export function createFarShapeBitmapRenderer(getPolicy: () => FarShapeBitmapCach
     pass.maskAlpha = renderPass === "depthMask" ? 255 : undefined;
     pass.depthTintColor = undefined;
     pass.depthTintK = undefined;
-    identity.seedKey = `far-${item.shape}-stamp|B${String(liveAvgBucketId(style.liveAvg))}|V${String(sharedStampVariantSlot(item))}`;
-    identity.shapeOccurrenceIndex = sharedStampVariantSlot(item);
+    const variantSlot = sharedStampVariantSlot(item, opts);
+    identity.seedKey = `far-${item.shape}-stamp|B${String(liveAvgBucketId(style.liveAvg))}|V${String(variantSlot)}`;
+    identity.shapeOccurrenceIndex = variantSlot;
     sprite.fitToFootprint = true;
     sprite.spriteMode = true;
     sprite.disableParticleDepthTint = true;
@@ -463,7 +423,7 @@ export function createFarShapeBitmapRenderer(getPolicy: () => FarShapeBitmapCach
     const sourceStyle = shapeStyle(opts);
     const style = stampPrewarmOpts.style ?? (stampPrewarmOpts.style = {});
     style.darkMode = opposite.darkMode;
-    style.lightCtx = sceneLightForMode(sourceStyle.lightCtx, opposite.darkMode);
+    style.lightCtx = sceneLightForMode(sourceStyle.lightCtx, opposite.darkMode, sourceStyle.preset);
 
     const stampKey = treeStampKey({
       item,
@@ -706,7 +666,7 @@ export function createFarShapeBitmapRenderer(getPolicy: () => FarShapeBitmapCach
     if (!isSharedFarStampShape(item)) return false;
     debug.markStampCandidate();
 
-    const itemRect = resolveShapeRect(item, rEff, opts);
+    const itemRect = resolveItemRect(item, rEff, opts);
     if (itemRect.w <= 0 || itemRect.h <= 0) {
       suppressCurrentDepthOverlay(opts);
       updateDebugState();
@@ -720,7 +680,7 @@ export function createFarShapeBitmapRenderer(getPolicy: () => FarShapeBitmapCach
       h: bucketSizePx(bounds.h),
     };
     const key = treeStampKey({ item, opts, stampBounds, itemBounds: bounds, dpr });
-    const fallbackKey = treeStampFallbackKey({ item, stampBounds, dpr });
+    const fallbackKey = treeStampFallbackKey({ item, opts, stampBounds, dpr });
     let entry = treeStampCache.get(key);
     let drewColor = false;
 
@@ -946,7 +906,7 @@ export function createFarShapeBitmapRenderer(getPolicy: () => FarShapeBitmapCach
     // try/finally guarantees the restore on every return path inside.
     if (selectK > 0) {
       const s = selectScale(selectK);
-      const rect = resolveShapeRect(item, rEff, opts);
+      const rect = resolveItemRect(item, rEff, opts);
       const pivotX = rect.x + rect.w / 2;
       const pivotY = rect.y + rect.h;
       p.drawingContext.save();

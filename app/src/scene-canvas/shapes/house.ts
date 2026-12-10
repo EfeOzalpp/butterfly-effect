@@ -202,6 +202,12 @@ const HOUSE_BASE_PALETTE: HousePalette = {
   solarPanel: { r: 180, g: 205, b: 235 },
 };
 
+// Desert preset: base palette with sand instead of grass (day; see *_DESERT_DARK_PALETTE for night).
+const HOUSE_DESERT_PALETTE: HousePalette = {
+  ...HOUSE_BASE_PALETTE,
+  grass: { r: 224, g: 194, b: 134 },
+};
+
 const HOUSE_DARK_PALETTE: HousePalette = {
   grass: { r: 56, g: 108, b: 116 },
   grassByLight: {
@@ -255,6 +261,17 @@ const HOUSE_DARK_PALETTE: HousePalette = {
   solarPanel: { r: 99, g: 129, b: 180 },
 };
 
+// Desert preset at night: dark palette with moonlit sand instead of grass.
+const HOUSE_DESERT_DARK_PALETTE: HousePalette = {
+  ...HOUSE_DARK_PALETTE,
+  grass: { r: 116, g: 106, b: 88 },
+  grassByLight: {
+    far:  { r: 126, g: 112, b: 94 },
+    mid:  { r: 116, g: 106, b: 88 },
+    near: { r: 108, g: 104, b: 96 },
+  },
+};
+
 // Helpers.
 function smokeRowContext(t: number) {
   return {
@@ -301,7 +318,8 @@ export function drawHouse(
   const pass = shapePass(opts);
   const darkMode = style.darkMode === true;
 
-  const pal = style.palette ?? (darkMode ? HOUSE_DARK_PALETTE
+  const pal = style.palette ?? (darkMode ? (style.preset === "desert" ? HOUSE_DESERT_DARK_PALETTE : HOUSE_DARK_PALETTE)
+    : style.preset === "desert" ? HOUSE_DESERT_PALETTE
     : HOUSE_BASE_PALETTE);
   const cell = projection.cell;
   const f = projection.footprint;
@@ -689,53 +707,53 @@ export function drawHouse(
     p.rect(cx, cy - cH, cW, cH);
   }
 
-// ------- Door (3 profiles: short / mid / tall) -------
-if (shouldDrawColorDetails) {
-  let doorTint = pick(pal.door, r5);
-  if (gradientRGB) {
-    doorTint = blendRGB(doorTint, gradientRGB, resolveRangeValue(HOUSE.body.colorBlend, u));
+  // ------- Door (3 profiles: short / mid / tall) -------
+  if (shouldDrawColorDetails) {
+    let doorTint = pick(pal.door, r5);
+    if (gradientRGB) {
+      doorTint = blendRGB(doorTint, gradientRGB, resolveRangeValue(HOUSE.body.colorBlend, u));
+    }
+    doorTint = applySrgbExposureContrast(doorTint, ex, ct);
+
+    // Choose profile by building height (in cells)
+    const cellsH = f.h;
+    const low = HOUSE.windows.thresholds.low;
+    const mid = HOUSE.windows.thresholds.mid;
+    let profile: DoorProfileName = 'short';
+    if (cellsH >= low) profile = 'mid';
+    if (cellsH > mid)  profile = 'tall';
+
+    // Per-profile tuning
+    const DOOR_PROFILES: Record<DoorProfileName, DoorProfile> = {
+      short: { W_FRAC: 0.18, H_FRAC: 0.20, Y_OFFSET_FRAC: 0.00 },
+      mid:   { W_FRAC: 0.18, H_FRAC: 0.18, Y_OFFSET_FRAC: 0.00 },
+      tall:  { W_FRAC: 0.18, H_FRAC: 0.14, Y_OFFSET_FRAC: -0.02 },
+    };
+
+    const cfg = DOOR_PROFILES[profile];
+
+    // Fractions of body size
+    const doorW = Math.max(smallScale ? 2 : 3, Math.round(pxW * cfg.W_FRAC));
+    const doorH = Math.max(smallScale ? 3 : 6, Math.round(bodyH * cfg.H_FRAC));
+
+    const doorX = pxX + (pxW - doorW) / 2;
+    const doorDrop = Math.max(1, Math.round(bodyH * 0.035));
+    const doorY = bodyY + bodyH - doorH + Math.round(bodyH * cfg.Y_OFFSET_FRAC) + doorDrop;
+
+    fillRgb(p, doorTint, alpha);
+    p.rect(doorX, doorY, doorW, doorH, Math.round(cell * 0.03));
   }
-  doorTint = applySrgbExposureContrast(doorTint, ex, ct);
 
-  // Choose profile by building height (in cells)
-  const cellsH = f.h;
-  const low = HOUSE.windows.thresholds.low;
-  const mid = HOUSE.windows.thresholds.mid;
-  let profile: DoorProfileName = 'short';
-  if (cellsH >= low) profile = 'mid';
-  if (cellsH > mid)  profile = 'tall';
-
-  // Per-profile tuning
-  const DOOR_PROFILES: Record<DoorProfileName, DoorProfile> = {
-    short: { W_FRAC: 0.18, H_FRAC: 0.20, Y_OFFSET_FRAC: 0.00 },
-    mid:   { W_FRAC: 0.18, H_FRAC: 0.18, Y_OFFSET_FRAC: 0.00 },
-    tall:  { W_FRAC: 0.18, H_FRAC: 0.14, Y_OFFSET_FRAC: -0.02 },
-  };
-
-  const cfg = DOOR_PROFILES[profile];
-
-  // Fractions of body size
-  const doorW = Math.max(smallScale ? 2 : 3, Math.round(pxW * cfg.W_FRAC));
-  const doorH = Math.max(smallScale ? 3 : 6, Math.round(bodyH * cfg.H_FRAC));
-
-  const doorX = pxX + (pxW - doorW) / 2;
-  const doorDrop = Math.max(1, Math.round(bodyH * 0.035));
-  const doorY = bodyY + bodyH - doorH + Math.round(bodyH * cfg.Y_OFFSET_FRAC) + doorDrop;
-
-  fillRgb(p, doorTint, alpha);
-  p.rect(doorX, doorY, doorW, doorH, Math.round(cell * 0.03));
-}
-
-// ------- Windows (short / mid / compact-tall / tall; 2 per row; max 8) -------
-if (shouldDrawColorDetails) {
-  // lit/dark tints (safe)
-  let winLitVariants = Array.isArray(pal.window.lit) ? pal.window.lit : [pal.window.lit];
-  let winDarkVariants = [...pal.window.dark];
-  if (gradientRGB) {
-    const k = resolveRangeValue(HOUSE.body.colorBlend, u);
-    winLitVariants = winLitVariants.map((c) => blendRGB(c, gradientRGB, k));
-    winDarkVariants = winDarkVariants.map((c) => blendRGB(c, gradientRGB, k));
-  }
+  // ------- Windows (short / mid / compact-tall / tall; 2 per row; max 8) -------
+  if (shouldDrawColorDetails) {
+    // lit/dark tints (safe)
+    let winLitVariants = Array.isArray(pal.window.lit) ? pal.window.lit : [pal.window.lit];
+    let winDarkVariants = [...pal.window.dark];
+    if (gradientRGB) {
+      const k = resolveRangeValue(HOUSE.body.colorBlend, u);
+      winLitVariants = winLitVariants.map((c) => blendRGB(c, gradientRGB, k));
+      winDarkVariants = winDarkVariants.map((c) => blendRGB(c, gradientRGB, k));
+    }
     winLitVariants = winLitVariants.map((c) => {
       let toned = c;
       if (!darkMode) {
@@ -744,143 +762,143 @@ if (shouldDrawColorDetails) {
       }
       return applySrgbExposureContrast(toned, ex, ct);
     });
-  winDarkVariants = winDarkVariants.map((c) => applySrgbExposureContrast(c, ex, ct));
+    winDarkVariants = winDarkVariants.map((c) => applySrgbExposureContrast(c, ex, ct));
 
-  const cellsH = f.h;
-  const low = HOUSE.windows.thresholds.low;
-  const mid = HOUSE.windows.thresholds.mid;
+    const cellsH = f.h;
+    const low = HOUSE.windows.thresholds.low;
+    const mid = HOUSE.windows.thresholds.mid;
 
-  const PROFILES = {
-    // Short keeps cottage scale; mid is the shorter apartment-style house.
-    short: { rows: 1, WIN_W_FRAC: 0.12, WIN_H_FRAC: 0.34, H_GAP_FRAC: 0.16, V_GAP_FRAC: 0.06, TOP_FRAC: 0.20, BOT_FRAC: 0.34 },
-    mid:   { rows: 3, WIN_W_FRAC: 0.16, WIN_H_FRAC: 0.105, H_GAP_FRAC: 0.12, V_GAP_FRAC: 0.09, TOP_FRAC: 0.13, BOT_FRAC: 0.24 },
-    compactTall: { rows: 3, WIN_W_FRAC: 0.16, WIN_H_FRAC: 0.105, H_GAP_FRAC: 0.12, V_GAP_FRAC: 0.10, TOP_FRAC: 0.13, BOT_FRAC: 0.25 },
-    tall:  { rows: 4, WIN_W_FRAC: 0.16, WIN_H_FRAC: 0.078, H_GAP_FRAC: 0.12, V_GAP_FRAC: 0.085, TOP_FRAC: 0.11, BOT_FRAC: 0.22 },
-  };
+    const PROFILES = {
+      // Short keeps cottage scale; mid is the shorter apartment-style house.
+      short: { rows: 1, WIN_W_FRAC: 0.12, WIN_H_FRAC: 0.34, H_GAP_FRAC: 0.16, V_GAP_FRAC: 0.06, TOP_FRAC: 0.20, BOT_FRAC: 0.34 },
+      mid:   { rows: 3, WIN_W_FRAC: 0.16, WIN_H_FRAC: 0.105, H_GAP_FRAC: 0.12, V_GAP_FRAC: 0.09, TOP_FRAC: 0.13, BOT_FRAC: 0.24 },
+      compactTall: { rows: 3, WIN_W_FRAC: 0.16, WIN_H_FRAC: 0.105, H_GAP_FRAC: 0.12, V_GAP_FRAC: 0.10, TOP_FRAC: 0.13, BOT_FRAC: 0.25 },
+      tall:  { rows: 4, WIN_W_FRAC: 0.16, WIN_H_FRAC: 0.078, H_GAP_FRAC: 0.12, V_GAP_FRAC: 0.085, TOP_FRAC: 0.11, BOT_FRAC: 0.22 },
+    };
 
-  const bodyTileRows = bodyH / Math.max(1, localTileH);
-  const usesTallWindowStack = cellsH > mid && bodyTileRows >= 2.75;
+    const bodyTileRows = bodyH / Math.max(1, localTileH);
+    const usesTallWindowStack = cellsH > mid && bodyTileRows >= 2.75;
 
-  const profile =
-    usesTallWindowStack ? PROFILES.tall :
-    (cellsH > mid) ? PROFILES.compactTall :
-    (cellsH >= low) ? PROFILES.mid :
-    PROFILES.short;
+    const profile =
+      usesTallWindowStack ? PROFILES.tall :
+      (cellsH > mid) ? PROFILES.compactTall :
+      (cellsH >= low) ? PROFILES.mid :
+      PROFILES.short;
 
-  const cols = 2;
-  let rows = profile.rows;
+    const cols = 2;
+    let rows = profile.rows;
 
-  let winW = Math.max(smallScale ? 1 : 2, Math.round(pxW   * profile.WIN_W_FRAC));
-  const winH = Math.max(smallScale ? 1 : 2, Math.round(bodyH * profile.WIN_H_FRAC));
-  let gapX = Math.max(smallScale ? 1 : 2, Math.round(pxW   * profile.H_GAP_FRAC));
-  const gapY = Math.max(smallScale ? 1 : 2, Math.round(bodyH * profile.V_GAP_FRAC));
+    let winW = Math.max(smallScale ? 1 : 2, Math.round(pxW   * profile.WIN_W_FRAC));
+    const winH = Math.max(smallScale ? 1 : 2, Math.round(bodyH * profile.WIN_H_FRAC));
+    let gapX = Math.max(smallScale ? 1 : 2, Math.round(pxW   * profile.H_GAP_FRAC));
+    const gapY = Math.max(smallScale ? 1 : 2, Math.round(bodyH * profile.V_GAP_FRAC));
 
-  const targetRowW = 2 * winW + gapX;
-  const maxRowW = Math.floor(pxW * 0.92);
-  if (targetRowW > maxRowW) {
-    const over = targetRowW - maxRowW;
-    const giveW = Math.min(over * 0.6, Math.max(0, winW - 2));
-    const giveG = Math.min(over * 0.4, Math.max(0, gapX - 2));
-    winW = Math.max(2, winW - Math.round(giveW));
-    gapX = Math.max(2, gapX - Math.round(giveG));
-  }
+    const targetRowW = 2 * winW + gapX;
+    const maxRowW = Math.floor(pxW * 0.92);
+    if (targetRowW > maxRowW) {
+      const over = targetRowW - maxRowW;
+      const giveW = Math.min(over * 0.6, Math.max(0, winW - 2));
+      const giveG = Math.min(over * 0.4, Math.max(0, gapX - 2));
+      winW = Math.max(2, winW - Math.round(giveW));
+      gapX = Math.max(2, gapX - Math.round(giveG));
+    }
 
-  const topOffset  = Math.round(bodyH * profile.TOP_FRAC);
-  const bottomKeep = Math.round(bodyH * profile.BOT_FRAC);
-  const usableH    = Math.max(0, bodyH - topOffset - bottomKeep);
+    const topOffset  = Math.round(bodyH * profile.TOP_FRAC);
+    const bottomKeep = Math.round(bodyH * profile.BOT_FRAC);
+    const usableH    = Math.max(0, bodyH - topOffset - bottomKeep);
 
-  while (rows > 1 && rows * winH + (rows - 1) * gapY > usableH) rows -= 1;
-  if (rows < 1) rows = 1;
+    while (rows > 1 && rows * winH + (rows - 1) * gapY > usableH) rows -= 1;
+    if (rows < 1) rows = 1;
 
-  let totalWindows = Math.min(rows * cols, 8);
-  if (totalWindows < 2) totalWindows = 2;
+    let totalWindows = Math.min(rows * cols, 8);
+    if (totalWindows < 2) totalWindows = 2;
 
-  const dynamicLitRatio = Math.pow(1 - u, WINDOW_OSC.litCurve);
-  const minLitRatio = darkMode ? 0.12 : 0.06;
-  const litCount = Math.min(
-    totalWindows,
-    Math.max(1, Math.round(Math.max(minLitRatio, dynamicLitRatio) * totalWindows))
-  );
-  const litSlots = new Set(
-    Array.from({ length: totalWindows }, (_, idx) => ({
-      idx,
-      rank: rand01(hash32(`house-lit-slot|${String(seed)}|${String(idx)}`)),
-    }))
-      .sort((a, b) => a.rank - b.rank)
-      .slice(0, litCount)
-      .map((slot) => slot.idx)
-  );
+    const dynamicLitRatio = Math.pow(1 - u, WINDOW_OSC.litCurve);
+    const minLitRatio = darkMode ? 0.12 : 0.06;
+    const litCount = Math.min(
+      totalWindows,
+      Math.max(1, Math.round(Math.max(minLitRatio, dynamicLitRatio) * totalWindows))
+    );
+    const litSlots = new Set(
+      Array.from({ length: totalWindows }, (_, idx) => ({
+        idx,
+        rank: rand01(hash32(`house-lit-slot|${String(seed)}|${String(idx)}`)),
+      }))
+        .sort((a, b) => a.rank - b.rank)
+        .slice(0, litCount)
+        .map((slot) => slot.idx)
+    );
 
-  const actualBandH = (rows > 1) ? (rows - 1) * gapY + rows * winH : winH;
-  const extra = usableH - actualBandH;
-  const bandStartY = bodyY + topOffset + Math.floor(extra * 0.5);
+    const actualBandH = (rows > 1) ? (rows - 1) * gapY + rows * winH : winH;
+    const extra = usableH - actualBandH;
+    const bandStartY = bodyY + topOffset + Math.floor(extra * 0.5);
 
-  let drawn = 0;
-  for (let rr = 0; rr < rows; rr++) {
-    if (drawn >= totalWindows) break;
-
-    const y = bandStartY + rr * (winH + gapY);
-    const rowWidth = 2 * winW + gapX;
-    const startX = pxX + (pxW - rowWidth) / 2;
-
-    for (let cc = 0; cc < cols; cc++) {
+    let drawn = 0;
+    for (let rr = 0; rr < rows; rr++) {
       if (drawn >= totalWindows) break;
-      const x = startX + cc * (winW + gapX);
 
-      if (y >= roofY + 2 && y + winH <= bodyY + bodyH - 2) {
-        const litRand = rand01(hash32(`house-lit|${String(seed)}|${String(rr)}|${String(cc)}|${String(drawn)}`));
-        const litIdx = Math.floor(litRand * winLitVariants.length) % winLitVariants.length;
-        const isLit = litSlots.has(drawn);
-        const darkVariantIdx = Math.floor(rand01(hash32(`house-dark-var|${String(seed)}|${String(rr)}|${String(cc)}|${String(drawn)}`)) * winDarkVariants.length) % winDarkVariants.length;
-        let tint = isLit ? winLitVariants[litIdx] : winDarkVariants[darkVariantIdx];
-        if (isLit) {
-          const oscSeed = hash32(`house-window-osc|${String(seed)}|${String(rr)}|${String(cc)}|${String(drawn)}`);
-          const oscPhase = rand01(oscSeed ^ 0x9e3779b9) * Math.PI * 2;
-          const oscAmp = resolveRangeValue(WINDOW_OSC.amp, rand01(oscSeed ^ 0x85ebca6b));
-          const oscSpeed = resolveRangeValue(WINDOW_OSC.speed, rand01(oscSeed ^ 0xc2b2ae35));
-          const brightnessMin = resolveRangeValue(WINDOW_OSC.brightnessMin, rand01(oscSeed ^ 0x27d4eb2f));
-          const brightnessMax = resolveRangeValue(WINDOW_OSC.brightnessMax, rand01(oscSeed ^ 0xbb67ae85));
-          tint = clampBrightness(tint, brightnessMin, brightnessMax);
-          tint = oscillateBrightness(tint, t, {
-            amp: oscAmp,
-            speed: oscSpeed,
-            phase: oscPhase,
-          });
-          tint = oscillateWindowColor(tint, t, oscSeed);
+      const y = bandStartY + rr * (winH + gapY);
+      const rowWidth = 2 * winW + gapX;
+      const startX = pxX + (pxW - rowWidth) / 2;
 
-          // Lightweight emissive feel: two soft pixel-glow shells behind the core window.
-          const glowInner = mixRgb(tint, { r: 255, g: 244, b: 214 }, 0.28);
-          const glowOuter = mixRgb(tint, { r: 255, g: 236, b: 188 }, 0.20);
-          const glowPad1 = Math.max(1, Math.round(Math.min(winW, winH) * 0.20));
-          const glowPad2 = glowPad1 + Math.max(1, Math.round(Math.min(winW, winH) * 0.12));
+      for (let cc = 0; cc < cols; cc++) {
+        if (drawn >= totalWindows) break;
+        const x = startX + cc * (winW + gapX);
 
-          fillRgb(p, glowOuter, Math.round(alpha * 0.12));
-          p.rect(
-            x - glowPad2,
-            y - glowPad2,
-            winW + glowPad2 * 2,
-            winH + glowPad2 * 2,
-            Math.round(cell * 0.03)
-          );
+        if (y >= roofY + 2 && y + winH <= bodyY + bodyH - 2) {
+          const litRand = rand01(hash32(`house-lit|${String(seed)}|${String(rr)}|${String(cc)}|${String(drawn)}`));
+          const litIdx = Math.floor(litRand * winLitVariants.length) % winLitVariants.length;
+          const isLit = litSlots.has(drawn);
+          const darkVariantIdx = Math.floor(rand01(hash32(`house-dark-var|${String(seed)}|${String(rr)}|${String(cc)}|${String(drawn)}`)) * winDarkVariants.length) % winDarkVariants.length;
+          let tint = isLit ? winLitVariants[litIdx] : winDarkVariants[darkVariantIdx];
+          if (isLit) {
+            const oscSeed = hash32(`house-window-osc|${String(seed)}|${String(rr)}|${String(cc)}|${String(drawn)}`);
+            const oscPhase = rand01(oscSeed ^ 0x9e3779b9) * Math.PI * 2;
+            const oscAmp = resolveRangeValue(WINDOW_OSC.amp, rand01(oscSeed ^ 0x85ebca6b));
+            const oscSpeed = resolveRangeValue(WINDOW_OSC.speed, rand01(oscSeed ^ 0xc2b2ae35));
+            const brightnessMin = resolveRangeValue(WINDOW_OSC.brightnessMin, rand01(oscSeed ^ 0x27d4eb2f));
+            const brightnessMax = resolveRangeValue(WINDOW_OSC.brightnessMax, rand01(oscSeed ^ 0xbb67ae85));
+            tint = clampBrightness(tint, brightnessMin, brightnessMax);
+            tint = oscillateBrightness(tint, t, {
+              amp: oscAmp,
+              speed: oscSpeed,
+              phase: oscPhase,
+            });
+            tint = oscillateWindowColor(tint, t, oscSeed);
 
-          fillRgb(p, glowInner, Math.round(alpha * 0.22));
-          p.rect(
-            x - glowPad1,
-            y - glowPad1,
-            winW + glowPad1 * 2,
-            winH + glowPad1 * 2,
-            Math.round(cell * 0.025)
-          );
+            // Lightweight emissive feel: two soft pixel-glow shells behind the core window.
+            const glowInner = mixRgb(tint, { r: 255, g: 244, b: 214 }, 0.28);
+            const glowOuter = mixRgb(tint, { r: 255, g: 236, b: 188 }, 0.20);
+            const glowPad1 = Math.max(1, Math.round(Math.min(winW, winH) * 0.20));
+            const glowPad2 = glowPad1 + Math.max(1, Math.round(Math.min(winW, winH) * 0.12));
 
-          tint = mixRgb(tint, { r: 255, g: 248, b: 222 }, 0.18);
+            fillRgb(p, glowOuter, Math.round(alpha * 0.12));
+            p.rect(
+              x - glowPad2,
+              y - glowPad2,
+              winW + glowPad2 * 2,
+              winH + glowPad2 * 2,
+              Math.round(cell * 0.03)
+            );
+
+            fillRgb(p, glowInner, Math.round(alpha * 0.22));
+            p.rect(
+              x - glowPad1,
+              y - glowPad1,
+              winW + glowPad1 * 2,
+              winH + glowPad1 * 2,
+              Math.round(cell * 0.025)
+            );
+
+            tint = mixRgb(tint, { r: 255, g: 248, b: 222 }, 0.18);
+          }
+          fillRgb(p, tint, alpha);
+          p.rect(x, y, winW, winH, Math.round(cell * 0.02));
         }
-        fillRgb(p, tint, alpha);
-        p.rect(x, y, winW, winH, Math.round(cell * 0.02));
+        drawn++;
       }
-      drawn++;
     }
   }
-}
 
   p.pop(); // undo appear transform
 }

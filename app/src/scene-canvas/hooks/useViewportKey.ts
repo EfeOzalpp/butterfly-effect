@@ -1,18 +1,8 @@
 // src/scene-canvas/hooks/useViewportKey.ts
 import { useEffect, useRef, useState } from 'react';
+import { getVisualViewportSize as readViewportSize } from '../shared/responsiveness';
 
 const MOBILE_CHROME_HEIGHT_DELTA_PX = 300;
-
-function readViewportSize() {
-  const vv = window.visualViewport;
-  if (vv?.width && vv.height) {
-    return { w: Math.round(vv.width), h: Math.round(vv.height) };
-  }
-  return {
-    w: Math.round(window.innerWidth || document.documentElement.clientWidth || 0),
-    h: Math.round(window.innerHeight || document.documentElement.clientHeight || 0),
-  };
-}
 
 export function useViewportKey(delay = 120) {
   const [key, setKey] = useState(0);

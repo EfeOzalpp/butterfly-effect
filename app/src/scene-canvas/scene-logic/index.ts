@@ -1,4 +1,4 @@
-// src/canvas/scene-logic/index.ts
+// src/scene-canvas/scene-logic/index.ts
 
 export { composeField } from './composeField';
 export { resolveAuthoredLightSource } from './resolveAuthoredLightSource';

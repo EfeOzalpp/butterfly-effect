@@ -1,8 +1,8 @@
-import { clamp01 } from "../shape-modifiers/ranges";
-import { applyAnchorShiftForScale, easeOutBack, easeOutCubic } from "../shape-modifiers/transformMath";
-import type { ShapeMods } from "../shape-modifiers/types";
-import { resolveAppear } from "./appear";
-import { selectScale } from "./select";
+import { clamp01 } from "./ranges";
+import { applyAnchorShiftForScale, easeOutBack, easeOutCubic } from "./transformMath";
+import type { ShapeMods } from "./types";
+import { resolveAppear } from "../item-state/appear";
+import { selectScale } from "../item-state/select";
 
 interface ShapeModifierClock {
   millis(): number;

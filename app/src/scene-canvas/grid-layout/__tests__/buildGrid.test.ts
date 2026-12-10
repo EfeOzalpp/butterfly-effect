@@ -1,19 +1,4 @@
-import { indexFromAvg, usedRowsFromSpec } from "../buildGrid";
-
-describe("indexFromAvg", () => {
-  test.each([
-    [0,   10, 0], // lower bound
-    [1,   10, 9], // upper bound
-    [0.5, 10, 5], // midpoint
-    [-1,  10, 0], // clamps below 0
-    [2,   10, 9], // clamps above 1
-    [NaN, 10, 5], // non-finite falls back to 0.5
-    [0,    1, 0], // single item - always 0
-    [1,    1, 0], // single item - always 0
-  ])("avg=%s total=%s -> %s", (avg, total, expected) => {
-    expect(indexFromAvg(avg, total)).toBe(expected);
-  });
-});
+import { usedRowsFromSpec } from "../buildGrid";
 
 describe("usedRowsFromSpec", () => {
   test.each([

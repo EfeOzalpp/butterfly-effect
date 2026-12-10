@@ -1,4 +1,4 @@
-import type { SceneLookupKey } from "../../scene-rules/lookup";
+import type { SceneLookupKey, ScenePreset } from "../../scene-rules/lookup";
 import type { CanvasPaddingSpec } from "../../scene-rules/canvas-padding";
 import type { BackgroundSpec } from "../../scene-rules/backgrounds";
 import type { AmbientParticlesSceneSpec } from "../../scene-rules/ambient-particles";
@@ -37,6 +37,8 @@ export interface EngineFieldStyle {
   appearMs?: number;
   appearStaggerMs?: number;
   darkMode?: boolean;
+  /** null clears it. */
+  preset?: ScenePreset | null;
   fog?: boolean;
   shapeLightSource?: EngineShapeLightSource | null;
   debug?: Partial<DebugFlags>;
@@ -58,6 +60,11 @@ export interface EngineSceneSource {
 
 export interface EngineSetFieldItemsOptions {
   replayAppear?: boolean;
+  /**
+   * Items that play the full appear now, all at once, whatever `replayAppear` says: shapes
+   * just added to a scene that's already showing (e.g. by the editor's brush).
+   */
+  appearIds?: readonly string[];
 }
 
 export interface EngineControls {
@@ -73,7 +80,8 @@ export interface EngineControls {
 
   stop: () => void;
 
-  sampleShapeHitMask?: (itemId: string, cssX: number, cssY: number) => boolean | null;
+  /** with `item`, a mask drawn for that id elsewhere (stale) answers null */
+  sampleShapeHitMask?: (itemId: string, cssX: number, cssY: number, item?: EngineFieldItem) => boolean | null;
   getSortedFieldItems?: () => EngineFieldItem[];
 
   readonly canvas: HTMLCanvasElement | null;
@@ -92,4 +100,11 @@ export interface StartCanvasEngineOpts {
   fpsCap?: number;
   initialDarkMode?: boolean;
   animationActive?: boolean;
+  /**
+   * Each shape keeps the look (colours, variant) it was first drawn with, however the other
+   * shapes change, and a shape that gets a new id on the same tile keeps it too. For the
+   * visual editor, where erasing one shape mustn't restyle the rest. Off: a shape's look
+   * follows its id and how many shapes of its kind come before it.
+   */
+  stableLooks?: boolean;
 }

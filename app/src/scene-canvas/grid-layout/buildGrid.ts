@@ -76,14 +76,6 @@ export function makeCenteredSquareGrid(opts: MakeCenteredGridOpts) {
 
 
 /**
- * Converts avg in [0..1] to a row-major index into a flattened list of total length.
- */
-export function indexFromAvg(avg: number, total: number) {
-  const t = Number.isFinite(avg) ? Math.max(0, Math.min(1, avg)) : 0.5;
-  return Math.min(total - 1, Math.max(0, Math.round(t * (total - 1))));
-}
-
-/**
  * Computes how many rows are considered within the "used" region.
  * This mirrors the way makeCenteredSquareGrid derives usable height.
  */

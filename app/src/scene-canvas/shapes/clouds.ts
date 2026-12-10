@@ -241,7 +241,8 @@ export function drawClouds(
     0.001,
     typeof lifecycle.dtSec === "number" && Number.isFinite(lifecycle.dtSec) ? lifecycle.dtSec : ((p.deltaTime || 16) / 1000)
   );
-  const drawRain = opts.drawRain !== false;
+  // Desert preset: clouds never rain.
+  const drawRain = opts.drawRain !== false && style.preset !== "desert";
   const drawCloudBody = opts.drawCloudBody !== false;
 
   // Texture-pixel scaling for sprite textures

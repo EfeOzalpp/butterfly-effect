@@ -7,6 +7,7 @@ import type {
   ShapeRenderPassOptions,
 } from "../modifiers/index";
 import type { ParticleStore } from "../modifiers/particles";
+import type { ScenePreset } from "../scene-rules/lookup";
 
 export type ShapeCanvas = CanvasDrawSurface;
 export type ShapeSeed = string | number;
@@ -21,6 +22,9 @@ export interface ShapeProjectionOptions extends ProjectionContext {
 export interface ShapeStyleOptions<Palette extends ShapePalette = ShapePalette> {
   palette?: Palette;
   darkMode?: boolean;
+  // Scene preset (e.g. "desert"); unset for scenes without presets.
+  // Shapes can pick preset-specific colors from it the same way they use darkMode.
+  preset?: ScenePreset;
   exposure?: number;
   contrast?: number;
   alpha?: number;

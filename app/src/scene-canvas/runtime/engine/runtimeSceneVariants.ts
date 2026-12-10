@@ -2,10 +2,7 @@ import type { SpotlightSignal } from "../../hooks/signals";
 import type { AmbientParticlesSceneSpec } from "../../scene-rules/ambient-particles";
 import type { BackgroundSpec } from "../../scene-rules/backgrounds";
 import type { FoliageSceneSpec } from "../../scene-rules/foliage";
-
-function positiveModulo(value: number, length: number) {
-  return ((value % length) + length) % length;
-}
+import { positiveModulo } from "../../shared/math";
 
 export function resolveRuntimeBackground(
   background: BackgroundSpec | null,

@@ -37,6 +37,8 @@ export function drawItems(params: {
   // Persistent per-item state lives outside this function so appear animation
   // does not restart every frame.
   liveStates: Map<string, LiveState>;
+  /** each item keeps the seed and occurrence it was first drawn with (StartCanvasEngineOpts) */
+  stableLooks?: boolean;
   perShapeScale: Record<string, number> | undefined;
   baseR: number;
   // baseOpts is created in loop.ts. It contains data every shape needs:
@@ -58,6 +60,7 @@ export function drawItems(params: {
     appearStaggerMs,
     selectedItemId,
     liveStates,
+    stableLooks = false,
     perShapeScale,
     baseR,
     baseOpts,
@@ -98,8 +101,10 @@ export function drawItems(params: {
     projection.footprint = it.footprint;
     projection.pixelFootprint = it.pixelFootprint;
     style.alpha = Math.round(235 * alphaK);
-    identity.seedKey = `${it.shape}|${it.id}`;
-    identity.shapeOccurrenceIndex = occurrenceIndex;
+    const seedKey = `${it.shape}|${it.id}`;
+    if (stableLooks) state.look ??= { seedKey, occurrence: occurrenceIndex };
+    identity.seedKey = state.look?.seedKey ?? seedKey;
+    identity.shapeOccurrenceIndex = state.look?.occurrence ?? occurrenceIndex;
     pass.renderPass = "color";
     pass.maskColor = undefined;
     pass.maskAlpha = undefined;

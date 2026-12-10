@@ -1,15 +1,11 @@
 import { currentViewportDeviceType, type DeviceType } from "../shared/responsiveness";
-import { interpolatePct, type DeviceCount, type ScenePlacementRules } from "../scene-rules/placement-rules";
+import {
+  interpolatePct,
+  resolveDeviceCount,
+  type DeviceCount,
+  type ScenePlacementRules,
+} from "../scene-rules/placement-rules";
 import type { SceneShapeLightSource } from "./shapeLightSource";
-
-function resolveActiveDeviceCount(
-  count: DeviceCount | undefined,
-  device: DeviceType,
-  fallbackWhenMissing = 0
-) {
-  if (!count) return fallbackWhenMissing;
-  return count[device] ?? 0;
-}
 
 function hasActiveCount(
   count: DeviceCount | undefined,
@@ -18,7 +14,7 @@ function hasActiveCount(
   liveAvg: number | undefined,
   fallbackWhenMissing = 0
 ) {
-  const baseCount = resolveActiveDeviceCount(count, device, fallbackWhenMissing);
+  const baseCount = resolveDeviceCount(count, device, fallbackWhenMissing);
   if (baseCount <= 0) return false;
 
   const t = typeof liveAvg === "number" && Number.isFinite(liveAvg) ? liveAvg : 0.5;
@@ -52,8 +48,17 @@ export function resolveAuthoredLightSource(
   }
 
   for (const zone of sunRule?.zones ?? []) {
-    if (!hasActiveCount(zone.count, sunRule?.quota, device, liveAvg)) continue;
     const horizontal = zone.horizontalK ?? [0, 1];
+    // an exact spot: the light comes from that spot (quota doesn't apply to spots)
+    const spot = zone.spots?.[device]?.[0];
+    if (spot) {
+      return {
+        xK: horizontal[0] + spot[0] * (horizontal[1] - horizontal[0]),
+        yK: zone.verticalK[0] + spot[1] * (zone.verticalK[1] - zone.verticalK[0]),
+        paletteClosenessK: 0.9,
+      };
+    }
+    if (!hasActiveCount(zone.count, sunRule?.quota, device, liveAvg)) continue;
     return {
       xK: (horizontal[0] + horizontal[1]) / 2,
       yK: (zone.verticalK[0] + zone.verticalK[1]) / 2,

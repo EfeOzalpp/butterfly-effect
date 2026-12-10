@@ -38,15 +38,15 @@ export {
   shapeHash32,
 } from "./shape-modifiers";
 export { resolveRangeValue } from "./shape-modifiers";
-export { applyShapeMods } from "./global-event-driven/apply";
+export { applyShapeMods } from "./shape-modifiers/applyShapeMods";
 export type { ShapeMods, NumberRange } from "./shape-modifiers";
 export { clampMinMax, finiteNumber, smoothstep01 } from "../shared/math";
 export {
   applyDepthTint,
   shapeColorForRenderPass,
   shouldDrawInRenderPass,
-} from "./render-pass";
-export type { ShapeRenderPass, ShapeRenderPassOptions } from "./render-pass";
+} from "./renderPass";
+export type { ShapeRenderPass, ShapeRenderPassOptions } from "./renderPass";
 
 // Particle emitters and particle-specific perspective helpers.
 export {
@@ -63,17 +63,20 @@ export type { ParticleStore } from "./particles";
 // Scene lighting and light painting helpers.
 export {
   createSceneLightContext,
+  sceneLightPreset,
   lightClosenessBand,
   pickLightBandValue,
   sampleDirectionalLightRect,
   paintDirectionalTriangleBands,
   paintPixelLightBands,
+  paintOvalLightBands,
 } from "./lighting";
 export type {
   DirectionalLightSample,
   LightClosenessBand,
   LightClosenessBandMap,
   SceneLightContext,
+  SceneLightPreset,
 } from "./lighting";
 
 // Grid placement to pixel projection.

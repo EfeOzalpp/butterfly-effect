@@ -68,6 +68,14 @@ const SUN_BASE_PALETTE: SunPalette = {
   ray: { r: 255, g: 140, b: 40 },
 };
 
+// Desert preset: redder core and rays (day only; night draws the moon).
+const SUN_DESERT_PALETTE: SunPalette = {
+  default: { r: 255, g: 150, b: 60 },
+  ray: { r: 240, g: 90, b: 36 },
+};
+// Desert preset: stronger color (saturation) oscillation.
+const DESERT_OSC_AMP_K = 2;
+
 const SUN_DARK_PALETTE: SunPalette = {
   default: { r: 140, g: 124, b: 46 },
   ray: { r: 140, g: 88, b: 31 },
@@ -187,7 +195,9 @@ export function drawSun(
   const sprite = shapeSprite(opts);
 
   const darkMode = style.darkMode === true;
+  const desert = style.preset === "desert";
   const pal = style.palette ?? (darkMode ? SUN_DARK_PALETTE
+    : desert ? SUN_DESERT_PALETTE
     : opts.paletteTheme === 'warm' ? SUN_WARM_PALETTE
     : opts.paletteTheme === 'cool' ? SUN_COOL_PALETTE
     : SUN_BASE_PALETTE);
@@ -225,7 +235,8 @@ export function drawSun(
   // color blending setup
   const sunBlendDefault = resolveRangeValue(SUN.colorBlend, u);
   const sunBlend = (typeof opts.sunBlend === 'number') ? clamp01(opts.sunBlend) : sunBlendDefault;
-  const oscAmp   = (typeof opts.oscAmp   === 'number') ? opts.oscAmp   : resolveRangeValue(SUN.oscAmp,   u);
+  const oscAmp   = (typeof opts.oscAmp   === 'number') ? opts.oscAmp
+    : resolveRangeValue(SUN.oscAmp, u) * (desert ? DESERT_OSC_AMP_K : 1);
   const oscSpeed = (typeof opts.oscSpeed === 'number') ? opts.oscSpeed : resolveRangeValue(SUN.oscSpeed, u);
   const oscPhase = opts.oscPhase ?? 0;
 

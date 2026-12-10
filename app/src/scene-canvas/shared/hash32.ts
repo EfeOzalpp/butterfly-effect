@@ -52,3 +52,12 @@ export function phaseFromIndex(idx: number, seed = 0): number {
 }
 
 export const rand01Keyed = rand01FromString;
+
+/**
+ * Cheap sin-based hash of a numeric seed -> [0, 1).
+ * Used for stable per-index jitter in background passes (stars, foliage, ambient particles).
+ */
+export function hash01(seed: number): number {
+  const x = Math.sin(seed * 127.1) * 43758.5453123;
+  return x - Math.floor(x);
+}

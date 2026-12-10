@@ -20,6 +20,12 @@ export interface GridFootprint {
   h: number;
 }
 
+/** Stable string key for a footprint, for cache keys and equality checks. */
+export function footprintKey(footprint: GridFootprint | undefined): string {
+  if (!footprint) return "none";
+  return `${String(footprint.r0)},${String(footprint.c0)},${String(footprint.w)},${String(footprint.h)}`;
+}
+
 export interface PixelRect {
   x: number;
   y: number;

@@ -13,6 +13,7 @@ import {
   lightClosenessBand,
   pickLightBandValue,
   paintPixelLightBands,
+  paintOvalLightBands,
   paintDirectionalTriangleBands,
   mixRgb,
   fillRgb,
@@ -216,6 +217,28 @@ const VILLA_BASE_PALETTE: VillaPalette = {
   },
 };
 
+// Desert preset: sand instead of grass, olive/yellowish foliage (day; see *_DESERT_DARK_PALETTE for night).
+const VILLA_DESERT_PALETTE: VillaPalette = {
+  ...VILLA_BASE_PALETTE,
+  grass: { r: 216, g: 184, b: 122 },
+  treeFoliage: [
+    { r: 146, g: 172, b: 104 },
+    { r: 130, g: 158, b: 94  },
+    { r: 158, g: 184, b: 112 },
+    { r: 132, g: 146, b: 90  },
+    { r: 168, g: 192, b: 112 },
+    { r: 180, g: 204, b: 122 },
+    { r: 190, g: 212, b: 130 },
+    { r: 202, g: 222, b: 138 },
+  ],
+};
+
+// Desert preset side tree: one oval canopy instead of the two stacked
+// triangles, at this fraction of the triangle stack's height (width unchanged).
+const DESERT_CANOPY_HEIGHT_K = 0.6;
+// Lower triangle (1.0) + upper triangle apex above it (0.82 - 0.52 overlap).
+const SIDE_TREE_STACK_HK = 1.0 + 0.82 - 0.52;
+
 const VILLA_DARK_PALETTE: VillaPalette = {
   grass: { r: 58, g: 108, b: 114 },
   grassByLight: {
@@ -291,6 +314,51 @@ const VILLA_DARK_PALETTE: VillaPalette = {
   },
 };
 
+// Desert preset at night: dark palette with moonlit sand and olive foliage.
+const VILLA_DESERT_DARK_PALETTE: VillaPalette = {
+  ...VILLA_DARK_PALETTE,
+  grass: { r: 114, g: 104, b: 88 },
+  grassByLight: {
+    far:  { r: 124, g: 110, b: 92 },
+    mid:  { r: 116, g: 106, b: 90 },
+    near: { r: 106, g: 102, b: 94 },
+  },
+  treeFoliage: [
+    { r: 100, g: 108, b: 74 },
+    { r: 92,  g: 100, b: 70 },
+    { r: 108, g: 114, b: 78 },
+    { r: 88,  g: 94,  b: 68 },
+    { r: 112, g: 118, b: 80 },
+    { r: 118, g: 124, b: 84 },
+    { r: 124, g: 130, b: 88 },
+    { r: 130, g: 136, b: 92 },
+  ],
+  treeFoliageByLight: {
+    far: [
+      { r: 132, g: 124, b: 96 },
+      { r: 136, g: 120, b: 100 },
+      { r: 126, g: 120, b: 98 },
+      { r: 124, g: 120, b: 100 },
+    ],
+    mid: [
+      { r: 100, g: 124, b: 82 },
+      { r: 106, g: 122, b: 84 },
+      { r: 110, g: 120, b: 88 },
+      { r: 116, g: 124, b: 82 },
+      { r: 120, g: 122, b: 86 },
+      { r: 114, g: 120, b: 90 },
+    ],
+    near: [
+      { r: 86,  g: 112, b: 108 },
+      { r: 92,  g: 112, b: 110 },
+      { r: 82,  g: 114, b: 104 },
+      { r: 102, g: 116, b: 104 },
+      { r: 98,  g: 114, b: 100 },
+      { r: 104, g: 114, b: 106 },
+    ],
+  },
+};
+
 // Helpers.
 function oscillateWindowColor(base: RGB, timeSec: number, oscSeed: number): RGB {
   const targetR = rand01(oscSeed ^ 0x165667b1);
@@ -358,7 +426,10 @@ export function drawVilla(
   const pass = shapePass(opts);
 
   const darkMode = style.darkMode === true;
-  const pal = style.palette ?? (darkMode ? VILLA_DARK_PALETTE : VILLA_BASE_PALETTE);
+  const pal = style.palette ?? (darkMode ? (style.preset === "desert" ? VILLA_DESERT_DARK_PALETTE : VILLA_DARK_PALETTE)
+    : style.preset === "desert" ? VILLA_DESERT_PALETTE
+    : VILLA_BASE_PALETTE);
+  const desertCanopy = style.preset === "desert";
   const cell = projection.cell;
   const f = projection.footprint;
   if (!cell || !f) return;
@@ -950,6 +1021,34 @@ export function drawVilla(
       }
 
       fillRgb(p, treeColor, opaque);
+      if (desertCanopy) {
+        const ovalW = baseHalfW * 2 * lowRes.scaleX;
+        const ovalH = baseTriH * SIDE_TREE_STACK_HK * DESERT_CANOPY_HEIGHT_K * lowRes.scaleY;
+
+        p.push();
+        p.translate(lowRes.x, baseCY);
+        p.rotate(lowRes.rotation);
+        const ctx = p.drawingContext;
+        ctx.beginPath();
+        ctx.ellipse(0, -ovalH / 2, ovalW / 2, ovalH / 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+        paintOvalLightBands(
+          p,
+          { x: -ovalW / 2, y: -ovalH, w: ovalW, h: ovalH },
+          treeLight,
+          {
+            alpha: opaque,
+            highlightColor: treeHighlight,
+            shadowColor: treeShadow,
+            sideK: 0.40,
+            topK: 0.24,
+            shadowK: 0.18,
+          }
+        );
+        p.pop();
+        return;
+      }
+
       {
         const triH  = baseTriH  * lowRes.scaleY;
         const halfW = baseHalfW * lowRes.scaleX;

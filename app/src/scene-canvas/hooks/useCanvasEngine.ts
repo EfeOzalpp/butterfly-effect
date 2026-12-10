@@ -21,6 +21,8 @@ interface EngineOpts {
   fpsCap?: number;
   animationActive?: boolean;
   layout?: EngineLayoutMode;
+  /** StartCanvasEngineOpts.stableLooks */
+  stableLooks?: boolean;
 }
 
 function safeCall(fn: (() => void) | null | undefined, label?: string) {
@@ -65,6 +67,7 @@ export function useCanvasEngine(opts: EngineOpts = {}) {
     fpsCap,
     animationActive = true,
     layout = "fixed",
+    stableLooks = false,
   } = opts;
 
   const controlsRef = useRef<CanvasEngineControls | null>(null);
@@ -92,6 +95,7 @@ export function useCanvasEngine(opts: EngineOpts = {}) {
       bounds,
       fpsCap,
       layout,
+      stableLooks,
       initialDarkMode: readStoredDarkMode(false),
       onReady: () => {
         readyRef.current = true;
@@ -107,7 +111,7 @@ export function useCanvasEngine(opts: EngineOpts = {}) {
 
       shutdownControls(controls, mount);
     };
-  }, [enabled, dprMode, mount, zIndex, bounds, fpsCap, layout]);
+  }, [enabled, dprMode, mount, zIndex, bounds, fpsCap, layout, stableLooks]);
 
   useEffect(() => {
     safeCall(() => {

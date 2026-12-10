@@ -1,4 +1,4 @@
-// canvas-engine/engine/viewport.ts
+// src/scene-canvas/runtime/platform/viewport.ts
 
 export type DprMode = "fixed1" | "cap1_5" | "cap2" | "cap3" | "auto";
 
@@ -20,13 +20,4 @@ export function resolvePixelDensity(mode: DprMode) {
     default:
       return Math.min(3, dpr);
   }
-}
-
-export function getViewportSize() {
-  const vv = typeof window !== "undefined" ? window.visualViewport : null;
-  if (vv?.width && vv.height) return { w: Math.round(vv.width), h: Math.round(vv.height) };
-
-  const w = Math.round(window.innerWidth || document.documentElement.clientWidth || 0);
-  const h = Math.round(window.innerHeight || document.documentElement.clientHeight || 0);
-  return { w, h };
 }

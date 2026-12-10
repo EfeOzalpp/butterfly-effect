@@ -3,6 +3,7 @@
 import type { PLike } from "../p/makeP";
 import type { GridMetrics } from "../geometry/gridCache";
 import type { CanvasPaddingSpec } from "../../scene-rules/canvas-padding";
+import type { GridCell } from "./flags";
 
 interface GridOverlayParams {
   cellW: number;
@@ -19,6 +20,10 @@ interface GridOverlayDebug {
   enabled: boolean;
   gridAlpha?: number;
   forbiddenAlpha?: number;
+  /** the scene's night/day (not the app theme): light lines at night, dark by day */
+  darkMode?: boolean;
+  /** with the full grid off: outline only these tiles */
+  cells?: readonly GridCell[] | null;
 }
 
 export function drawGridOverlay(
@@ -27,7 +32,8 @@ export function drawGridOverlay(
   spec: CanvasPaddingSpec,
   debug: GridOverlayDebug
 ) {
-  if (!debug.enabled) return;
+  const cells = debug.enabled ? null : debug.cells;
+  if (!debug.enabled && !cells?.length) return;
 
   const { cellW, cellH, ox, oy, rows, cols, usedRows, metrics } = grid;
   const { rowOffsetY, rowHeights, colsPerRow, cellWPerRow } = metrics;
@@ -41,8 +47,30 @@ export function drawGridOverlay(
   const ctx = p.drawingContext;
   const gridAlpha = debug.gridAlpha ?? 0.35;
   const forbAlpha = debug.forbiddenAlpha ?? 0.25;
-  const isDark = typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "dark";
-  const lineColor = isDark ? "rgba(199, 199, 199, 0.1)" : "rgba(0, 0, 0, 0.1)";
+  const isDark = debug.darkMode === true;
+  const lineColor = isDark ? "rgba(220, 220, 220, 0.16)" : "rgba(0, 0, 0, 0.1)";
+
+  // Just some tiles: their outlines, in the grid's own line style. One path, stroked once,
+  // so an edge two tiles share isn't drawn darker than the rest. They're a bit stronger than
+  // the full grid's lines, which read too faint around the brush.
+  if (cells) {
+    ctx.save();
+    ctx.globalAlpha = gridAlpha;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = isDark ? "rgba(235, 235, 235, 0.3)" : "rgba(0, 0, 0, 0.2)";
+    ctx.beginPath();
+    for (const { row, col } of cells) {
+      if (row < 0 || row >= rows || col < 0 || col >= rowCols(row)) continue;
+      const x0 = Math.round(ox + col * rowCellW(row)) + 0.5;
+      const x1 = Math.round(ox + (col + 1) * rowCellW(row)) + 0.5;
+      const y0 = Math.round(oy + rowTop(row)) + 0.5;
+      const y1 = Math.round(oy + rowTop(row) + rowH(row)) + 0.5;
+      ctx.rect(x0, y0, x1 - x0, y1 - y0);
+    }
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
 
   ctx.save();
   ctx.globalAlpha = gridAlpha;

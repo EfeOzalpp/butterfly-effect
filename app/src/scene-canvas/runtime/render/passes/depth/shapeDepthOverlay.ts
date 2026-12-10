@@ -5,8 +5,9 @@ import { copyRuntimeShapeOptionsInto } from "../../../shape-adapter/options";
 import type { RuntimeShapeOptions } from "../../../shape-adapter/types";
 import type { ShapeDepthMaskCachePolicy } from "../../cache-policy";
 import type { RGB } from "../../../../shared/math";
-import { footprintToPx } from "../../../../modifiers/index";
-import { clamp01, finiteNumber } from "../../../../shared/math";
+import { clamp01, roundedKey } from "../../../../shared/math";
+import { footprintKey } from "../../../../shared/geometry";
+import { resolvePaddedItemBounds, type ItemBoundsPadding } from "../shared/itemBounds";
 import {
   shapeIdentity,
   shapeLifecycle,
@@ -35,46 +36,12 @@ interface ShapeDepthOverlay {
   blend: number;
 }
 
-// Shapes whose canopy/crown is authored to rise well above their footprint's
-// top edge (see e.g. trees.ts TREES.layout.maxOverflowTopK + tall poplar
-// canopies). The generic `pad` below is sized off cell size, not footprint
-// height, so on multi-row footprints it undershoots this overflow and clips
-// the top of the shape's cached mask/selection-highlight canvas even though
-// the live color draw (unclipped) renders the full shape.
-const EXTRA_TOP_PAD_K: Record<string, number> = {
-  trees: 0.5,
-};
+// Masks are slightly tighter than far-shape bitmaps: they only need roof
+// overhangs and anti-aliased edges, not stroke/glow room.
+const MASK_PADDING: ItemBoundsPadding = { rEffK: 0.65, cellK: 0.7 };
 
 function resolveMaskBounds(item: EngineFieldItem, rEff: number, opts: RuntimeShapeOptions): MaskBounds | null {
-  const projection = shapeProjection(opts);
-  const cell = finiteNumber(projection.cell, rEff);
-  const cellW = finiteNumber(projection.cellW, cell);
-  const cellH = finiteNumber(projection.cellH, cell);
-
-  const rect = item.footprint
-    ? footprintToPx(item.footprint, projection)
-    : { x: item.x - rEff, y: item.y - rEff, w: rEff * 2, h: rEff * 2 };
-  if (rect.w <= 0 || rect.h <= 0) return null;
-
-  // A little breathing room catches roof overhangs and anti-aliased edges.
-  // This is still item-sized, not a full-scene canvas.
-  const pad = Math.ceil(Math.max(8, rEff * 0.65, Math.max(cellW, cellH) * 0.7));
-  const topPad = pad + Math.ceil(rect.h * (EXTRA_TOP_PAD_K[item.shape] ?? 0));
-  return {
-    x: Math.floor(rect.x - pad),
-    y: Math.floor(rect.y - topPad),
-    w: Math.ceil(rect.w + pad * 2),
-    h: Math.ceil(rect.h + topPad + pad),
-  };
-}
-
-function rounded(value: number | undefined, precision = 10) {
-  return String(Math.round(finiteNumber(value, 0) * precision) / precision);
-}
-
-function footprintKey(item: EngineFieldItem) {
-  const f = item.footprint;
-  return f ? `${String(f.r0)},${String(f.c0)},${String(f.w)},${String(f.h)}` : "none";
+  return resolvePaddedItemBounds(item, rEff, opts, MASK_PADDING);
 }
 
 function colorKey(color: RGB) {
@@ -102,21 +69,22 @@ function maskCacheKey(args: {
   const style = shapeStyle(opts);
   const identity = shapeIdentity(opts);
   return [
-    item.id,
+    // the item's seed when it has one (its look; see cache/bitmapKeys.ts)
+    identity.seedKey == null ? item.id : String(identity.seedKey),
     item.shape,
-    footprintKey(item),
-    rounded(rEff),
-    rounded(projection.cell),
-    rounded(projection.cellW),
-    rounded(projection.cellH),
+    footprintKey(item.footprint),
+    roundedKey(rEff),
+    roundedKey(projection.cell),
+    roundedKey(projection.cellW),
+    roundedKey(projection.cellH),
     String(identity.shapeOccurrenceIndex ?? 0),
     String(liveAvgBucketId(style.liveAvg)),
     String(style.darkMode ? 1 : 0),
-    rounded(bounds.x),
-    rounded(bounds.y),
-    rounded(bounds.w),
-    rounded(bounds.h),
-    rounded(dpr, 100),
+    roundedKey(bounds.x),
+    roundedKey(bounds.y),
+    roundedKey(bounds.w),
+    roundedKey(bounds.h),
+    roundedKey(dpr, 100),
     colorKey(color),
   ].join("|");
 }
@@ -131,12 +99,12 @@ function maskFallbackKey(args: {
   return [
     item.id,
     item.shape,
-    footprintKey(item),
-    rounded(bounds.x),
-    rounded(bounds.y),
-    rounded(bounds.w),
-    rounded(bounds.h),
-    rounded(dpr, 100),
+    footprintKey(item.footprint),
+    roundedKey(bounds.x),
+    roundedKey(bounds.y),
+    roundedKey(bounds.w),
+    roundedKey(bounds.h),
+    roundedKey(dpr, 100),
     colorKey(color),
   ].join("|");
 }
@@ -152,6 +120,10 @@ interface HitMaskEntry {
   ctx: CanvasRenderingContext2D;
   bounds: OffscreenBounds;
   dpr: number;
+  /** where the item stood (and what it was) when this mask was drawn for it */
+  itemX: number;
+  itemY: number;
+  shape: string;
 }
 
 export function createShapeDepthOverlayRenderer(getPolicy: () => ShapeDepthMaskCachePolicy) {
@@ -163,9 +135,17 @@ export function createShapeDepthOverlayRenderer(getPolicy: () => ShapeDepthMaskC
   let frameTimeMs = Number.NaN;
   let bakesThisFrame = 0;
 
-  function registerHitMask(itemId: string, entry: OffscreenCacheEntry) {
+  function registerHitMask(item: EngineFieldItem, entry: OffscreenCacheEntry) {
     const dpr = entry.canvas.width / Math.max(1, entry.bounds.w);
-    hitMasks.set(itemId, { canvas: entry.canvas, ctx: entry.ctx, bounds: entry.bounds, dpr });
+    hitMasks.set(item.id, {
+      canvas: entry.canvas,
+      ctx: entry.ctx,
+      bounds: entry.bounds,
+      dpr,
+      itemX: item.x,
+      itemY: item.y,
+      shape: item.shape,
+    });
   }
 
   function clearCache() {
@@ -187,9 +167,12 @@ export function createShapeDepthOverlayRenderer(getPolicy: () => ShapeDepthMaskC
   // Returns true if (cssX, cssY) falls on an opaque pixel of the shape's mask,
   // false if it's transparent, or null if no mask is cached yet (caller should
   // fall back to rect-based hit detection).
-  function sampleHitMask(itemId: string, cssX: number, cssY: number): boolean | null {
+  // With `item`, a mask drawn for it somewhere else (it moved, or its id now names another
+  // item, until the overlay draws it again) counts as no mask: it would miss the shape.
+  function sampleHitMask(itemId: string, cssX: number, cssY: number, item?: EngineFieldItem): boolean | null {
     const mask = hitMasks.get(itemId);
     if (!mask) return null;
+    if (item && (mask.itemX !== item.x || mask.itemY !== item.y || mask.shape !== item.shape)) return null;
     const cx = Math.round((cssX - mask.bounds.x) * mask.dpr);
     const cy = Math.round((cssY - mask.bounds.y) * mask.dpr);
     if (cx < 0 || cy < 0 || cx >= mask.canvas.width || cy >= mask.canvas.height) return false;
@@ -380,7 +363,7 @@ export function createShapeDepthOverlayRenderer(getPolicy: () => ShapeDepthMaskC
       fallbackKeys.set(fallbackKey, key);
     }
 
-    registerHitMask(item.id, entry);
+    registerHitMask(item, entry);
     const ctx = p.drawingContext;
     ctx.save();
     ctx.globalAlpha = overlay.blend;

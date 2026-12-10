@@ -4,6 +4,7 @@ import type {
 } from "../../../../scene-rules/ambient-particles";
 import type { PLike } from "../../../p/makeP";
 import { clamp01 } from "../../../../shared/math";
+import { hash01 } from "../../../../shared/hash32";
 import { mix } from "../shared/color";
 
 interface AmbientParticle {
@@ -14,11 +15,6 @@ interface AmbientParticle {
   speedYK: number;
   phaseK: number;
   colorIndex: number;
-}
-
-function hash01(seed: number) {
-  const x = Math.sin(seed * 127.1) * 43758.5453123;
-  return x - Math.floor(x);
 }
 
 function resolveCount(count: AmbientParticleLayerSpec["count"], liveAvg: number) {

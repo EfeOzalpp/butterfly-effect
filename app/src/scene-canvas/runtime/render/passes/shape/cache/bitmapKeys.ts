@@ -1,6 +1,7 @@
 import type { EngineFieldItem } from "../../../../engine/field";
 import type { RuntimeShapeOptions } from "../../../../shape-adapter/types";
-import { finiteNumber } from "../../../../../shared/math";
+import { finiteNumber, roundedKey } from "../../../../../shared/math";
+import { footprintKey } from "../../../../../shared/geometry";
 import {
   shapeIdentity,
   shapePass,
@@ -16,15 +17,6 @@ interface ShapeBitmapKeyBounds {
 }
 
 const LIVE_AVG_CACHE_STEPS = 20;
-
-export function rounded(value: number | undefined, precision = 10) {
-  return String(Math.round(finiteNumber(value, 0) * precision) / precision);
-}
-
-function footprintKey(item: EngineFieldItem) {
-  const f = item.footprint;
-  return f ? `${String(f.r0)},${String(f.c0)},${String(f.w)},${String(f.h)}` : "none";
-}
 
 export function rgbKey(rgb: NonNullable<RuntimeShapeOptions["style"]>["gradientRGB"]) {
   return rgb ? `${String(rgb.r)},${String(rgb.g)},${String(rgb.b)}` : "none";
@@ -48,17 +40,28 @@ export function paletteKey(style: {
   return `avg:${String(liveAvgBucketId(style.liveAvg))}`;
 }
 
+// Preset colors are baked into cached bitmaps, so switching preset must miss the cache like darkMode does.
+export function presetKey(style: { preset?: string }) {
+  return style.preset ?? "none";
+}
+
 function lightKey(light: NonNullable<RuntimeShapeOptions["style"]>["lightCtx"]) {
   return light
-    ? `${rounded(light.sourceX)},${rounded(light.sourceY)},${rounded(light.sceneDiag)}`
+    ? `${roundedKey(light.sourceX)},${roundedKey(light.sourceY)},${roundedKey(light.sceneDiag)}`
     : "none";
+}
+
+// whose look a bitmap holds: its seed (`${shape}|${id}`, or the look an engine with stable
+// looks keeps through renames), so a renamed item never picks up another item's bitmap
+function lookKey(item: EngineFieldItem, seedKey: string | number | undefined) {
+  return seedKey == null ? item.id : String(seedKey);
 }
 
 function depthTintKey(opts: RuntimeShapeOptions) {
   const pass = shapePass(opts);
   const color = pass.depthTintColor;
   const colorPart = color ? `${String(color.r)},${String(color.g)},${String(color.b)}` : "none";
-  return `${colorPart}:${rounded(pass.depthTintK, 100)}`;
+  return `${colorPart}:${roundedKey(pass.depthTintK, 100)}`;
 }
 
 export function shapeBitmapCacheKey(args: {
@@ -73,27 +76,28 @@ export function shapeBitmapCacheKey(args: {
   const style = shapeStyle(opts);
   const identity = shapeIdentity(opts);
   return [
-    item.id,
+    lookKey(item, identity.seedKey),
     item.shape,
-    footprintKey(item),
-    rounded(rEff),
-    rounded(projection.cell),
-    rounded(projection.cellW),
-    rounded(projection.cellH),
+    footprintKey(item.footprint),
+    roundedKey(rEff),
+    roundedKey(projection.cell),
+    roundedKey(projection.cellW),
+    roundedKey(projection.cellH),
     String(identity.shapeOccurrenceIndex ?? 0),
     String(liveAvgBucketId(style.liveAvg)),
     String(style.darkMode ? 1 : 0),
-    rounded(style.exposure),
-    rounded(style.contrast),
-    rounded(style.blend),
+    presetKey(style),
+    roundedKey(style.exposure),
+    roundedKey(style.contrast),
+    roundedKey(style.blend),
     paletteKey(style),
     depthTintKey(opts),
     lightKey(style.lightCtx),
-    rounded(bounds.x),
-    rounded(bounds.y),
-    rounded(bounds.w),
-    rounded(bounds.h),
-    rounded(dpr, 100),
+    roundedKey(bounds.x),
+    roundedKey(bounds.y),
+    roundedKey(bounds.w),
+    roundedKey(bounds.h),
+    roundedKey(dpr, 100),
   ].join("|");
 }
 
@@ -109,23 +113,24 @@ export function shapeBitmapFallbackKey(args: {
   const style = shapeStyle(opts);
   const identity = shapeIdentity(opts);
   return [
-    item.id,
+    lookKey(item, identity.seedKey),
     item.shape,
-    footprintKey(item),
-    rounded(rEff),
-    rounded(projection.cell),
-    rounded(projection.cellW),
-    rounded(projection.cellH),
+    footprintKey(item.footprint),
+    roundedKey(rEff),
+    roundedKey(projection.cell),
+    roundedKey(projection.cellW),
+    roundedKey(projection.cellH),
     String(identity.shapeOccurrenceIndex ?? 0),
     String(style.darkMode ? 1 : 0),
-    rounded(style.exposure),
-    rounded(style.contrast),
-    rounded(style.blend),
+    presetKey(style),
+    roundedKey(style.exposure),
+    roundedKey(style.contrast),
+    roundedKey(style.blend),
     lightKey(style.lightCtx),
-    rounded(bounds.x),
-    rounded(bounds.y),
-    rounded(bounds.w),
-    rounded(bounds.h),
-    rounded(dpr, 100),
+    roundedKey(bounds.x),
+    roundedKey(bounds.y),
+    roundedKey(bounds.w),
+    roundedKey(bounds.h),
+    roundedKey(dpr, 100),
   ].join("|");
 }

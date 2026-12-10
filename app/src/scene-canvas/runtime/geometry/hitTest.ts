@@ -1,29 +1,31 @@
-// src/scene-canvas/grid-layout/viewportCoords.ts
+// src/scene-canvas/runtime/geometry/hitTest.ts
 
-import type { EngineFieldItem } from "../runtime/engine/field";
-import type { GridCacheState } from "../runtime/geometry/gridCache";
+import type { EngineFieldItem } from "../engine/field";
+import type { GridCacheState } from "./gridCache";
 
 // Shapes that float above the city and have no depth-mask support.
 // They are tested as a lower-priority fallback so a house behind a cloud wins.
 const SKY_SHAPES = new Set(["clouds", "snow"]);
+
+type SampleMask = (itemId: string, cssX: number, cssY: number, item?: EngineFieldItem) => boolean | null;
 
 function testItem(
   item: EngineFieldItem,
   cssX: number,
   cssY: number,
   grid: GridCacheState,
-  sampleMask?: (itemId: string, cssX: number, cssY: number) => boolean | null
+  sampleMask?: SampleMask
 ): boolean {
   const fp = item.footprint;
   if (!fp) return false;
 
   // When a mask is cached, let it be the sole authority — it covers the full shape
   // silhouette including overhangs (e.g. a roof above the footprint rect).
-  // null → no mask cached yet, fall back to the footprint rect.
+  // null → no mask cached yet (or one drawn where the item no longer is), fall back to the footprint rect.
   // false → transparent pixel, skip.
   // true → opaque pixel, hit.
   if (sampleMask) {
-    const onPixel = sampleMask(item.id, cssX, cssY);
+    const onPixel = sampleMask(item.id, cssX, cssY, item);
     if (onPixel === true) return true;
     if (onPixel === false) return false;
     // null: mask not cached yet — fall through to rect check
@@ -54,7 +56,7 @@ export function hitTestFieldItem(
   cssY: number,
   items: EngineFieldItem[],
   grid: GridCacheState,
-  sampleMask?: (itemId: string, cssX: number, cssY: number) => boolean | null
+  sampleMask?: SampleMask
 ): EngineFieldItem | null {
   let best: EngineFieldItem | null = null;
 
