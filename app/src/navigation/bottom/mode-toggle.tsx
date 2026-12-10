@@ -117,7 +117,7 @@ function ModeToggle() {
           tabIndex={0}
         >
           {!isAbsolute && <ToggleCheckIcon />}
-          team
+          Team
         </button>
         <button
           role="radio"
@@ -128,7 +128,7 @@ function ModeToggle() {
           tabIndex={0}
         >
           {isAbsolute && <ToggleCheckIcon />}
-          solo
+          Solo
         </button>
       </div>
     </div>

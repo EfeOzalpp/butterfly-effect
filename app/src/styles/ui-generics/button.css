@@ -256,6 +256,12 @@ button { pointer-events: auto; cursor: pointer; }
   .ui-toggle-option.is-active:hover { background: var(--ui-bg-surface-selected); color: var(--ui-text); }
 }
 
+/* Accent variant (widget tabs, editor assets): borderless. The active option
+   keeps the base toggle's faint selected green; a solid accent took too much
+   visual weight. The border stays (transparent) so switching variants doesn't
+   shift layout. */
+.ui-toggle-option.ui-toggle-option--accent { border-color: transparent; }
+
 /* -- Secondary icon button ------------------------------------------ */
 
 .btn-secondary-icon {

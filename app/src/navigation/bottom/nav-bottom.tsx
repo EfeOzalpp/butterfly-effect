@@ -84,7 +84,6 @@ function NavBottom({ introActive = false }: { introActive?: boolean }) {
           ? parseFloat(window.getComputedStyle(document.documentElement).fontSize) || 16
           : 16;
       const overlapGapPx = rootFontSize * 0.4;
-      const panelGapPx = rootFontSize * 0.3;
 
       const logsWrapRect = logsWrapRef.current?.getBoundingClientRect();
       const logsShell = logsWrapRef.current?.querySelector<HTMLElement>(".logs-popover-shell.is-open");
@@ -99,7 +98,10 @@ function NavBottom({ introActive = false }: { introActive?: boolean }) {
       const widgetsPanelWidth = widgetsShell?.getBoundingClientRect().width ?? widgetsButtonWidth;
       const logsRight = visibleLogsOpen ? toolsLeft + logsPanelWidth : 0;
       const widgetsControlWidth = visibleWidgetsOpen ? widgetsPanelWidth : widgetsButtonWidth;
-      const widgetsRight = toolsLeft + (visibleLogsOpen ? logsPanelWidth : logsButtonWidth) + panelGapPx + widgetsControlWidth;
+      // Measure where the widgets slot actually starts (its gap comes from CSS).
+      const widgetsLeft = widgetsRef.current?.getBoundingClientRect().left
+        ?? toolsLeft + (visibleLogsOpen ? logsPanelWidth : logsButtonWidth);
+      const widgetsRight = widgetsLeft + widgetsControlWidth;
       const occupiedRight = Math.max(logsRight, widgetsRight);
 
       let shiftPx = 0;
@@ -136,7 +138,11 @@ function NavBottom({ introActive = false }: { introActive?: boolean }) {
           </div>
         )}
         {showSeparatedGraphTools && (
-          <div ref={widgetsRef} style={{ marginLeft: logsSlide > 0 ? `calc(${String(logsSlide)}px + 0.3rem)` : visibleWidgetsOpen ? '0.3rem' : undefined }}>
+          <div
+            ref={widgetsRef}
+            className="graph-tools-widgets-slot"
+            style={logsSlide > 0 ? { marginLeft: `calc(${String(logsSlide)}px + var(--graph-tools-gap))` } : undefined}
+          >
             <WidgetsButton open={visibleWidgetsOpen} onOpenChange={setWidgetsOpen} />
           </div>
         )}

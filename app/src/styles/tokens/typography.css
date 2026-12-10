@@ -3,6 +3,8 @@
 :root {
   --font-body: "Roboto", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-title: "Libre Baskerville", Georgia, serif;
+  /* code/notation text: fixed-width so columns and brackets line up */
+  --font-mono: "Cascadia Code", Consolas, "SF Mono", Menlo, "Roboto Mono", monospace;
   --font-ui-weight: 450;
   --fw-bold: 500;
 

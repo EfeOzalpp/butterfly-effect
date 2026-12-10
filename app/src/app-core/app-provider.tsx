@@ -5,12 +5,13 @@ import React, { useCallback, useEffect, useMemo } from "react";
 
 import { getSessionItem, removeSessionItems } from "./session";
 
-import useIdentityState from "./state/context/useIdentityState";
-import usePreferencesState from "./state/context/usePreferencesState";
-
 import { resetCanvasRuntimeState, useBootstrapLiveAvgFromSession } from "./state/stores/canvas-runtime-store";
 import { useUiStore, useBootstrapModeFromSession, useSyncResetToStart } from "./state/stores/ui-store";
 import { useSurveyDataStore, useSyncMySectionForSurveyData } from "./state/stores/survey-data-store";
+
+import useIdentityState from "./state/context/useIdentityState";
+import usePreferencesState from "./state/context/usePreferencesState";
+
 import { IdentityCtx } from "./state/context/identity-context";
 import type { IdentityState } from "./state/context/identity-context";
 import { PreferencesCtx } from "./state/context/preferences-context";

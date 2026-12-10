@@ -1,7 +1,5 @@
 import { createContext, useContext } from "react";
 
-// STATE AUDIT (2026-08-21):
-
 export interface IdentityState {
   // The department/section the user selected during onboarding - e.g. 'fine-arts', 'facilities'
   mySection: string | null;

@@ -32,7 +32,7 @@
   background: var(--ui-bg-surface);
   border: 1px solid var(--ui-border);
   border-radius: var(--radius-lg);
-  box-shadow: 0 18px 42px var(--ui-drop-shadow);
+  box-shadow: 0 12px 32px var(--ui-popover-drop-shadow);
   /* Consumers like .logs-popover/.widgets-popover are the same box size and
      have their own opaque background (needed for their mobile path, where
      they render without this wrapper at all) but no border-radius of their

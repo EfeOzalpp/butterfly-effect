@@ -4,7 +4,8 @@ import { recordOwnRender } from "../../render-test/renderProfilerStats";
 import { useFocusTrap } from "../../lib/hooks/useFocusTrap";
 import { Popover } from "../../app-core/ui-generics/Popover";
 import { Button } from "../../app-core/ui-generics/Button";
-import { WidgetsFooter } from "../../graph-components/widgets/footer";
+import { MultiButtonFooter } from "../../graph-components/widgets/footer/multi-button-footer";
+import { CloseFooter } from "../../graph-components/widgets/footer/close-footer";
 import BarGraph from "../../graph-components/widgets/bargraph";
 import ByQuestion from "../../graph-components/widgets/byquestion";
 
@@ -73,13 +74,14 @@ export default function WidgetsButton({
               onPausedChange={setWidgetAutoplayPaused}
             />
           )}
-          <WidgetsFooter
-            tools={WIDGET_TOOLS}
-            activeTool={activeWidgetView}
-            onSelectTool={setActiveWidgetView}
-            onClose={() => { handleOpenChange(false); }}
-            ariaLabel="Widgets"
-          />
+          <CloseFooter onClose={() => { handleOpenChange(false); }}>
+            <MultiButtonFooter
+              tools={WIDGET_TOOLS}
+              activeTool={activeWidgetView}
+              onSelectTool={setActiveWidgetView}
+              ariaLabel="Widgets"
+            />
+          </CloseFooter>
         </div>
       </Popover>
     </div>

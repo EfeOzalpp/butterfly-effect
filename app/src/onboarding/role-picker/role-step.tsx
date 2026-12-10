@@ -27,7 +27,7 @@ export default function RoleStep({ value, onChange, onNext, error }: RoleStepPro
         <div className={styles.onboarding}>
           <div className={styles.roleStepHeading}>
             <h2 className="welcome-text">
-              Generating Stylized Cities from Collective Choices
+              Living Cities Shaped by Sustainable Choices
             </h2>
           </div>
 

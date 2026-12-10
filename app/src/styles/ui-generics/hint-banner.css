@@ -16,7 +16,7 @@
   color: var(--hint-text);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 24px var(--ui-hint-drop-shadow);
   opacity: 0;
   pointer-events: none;
   transform: var(--hint-banner-hidden-transform, translateY(-8px) scale(0.98));

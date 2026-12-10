@@ -3,8 +3,8 @@ import { memo, useState } from "react";
 
 import ColorToggle from "./theme-toggle";
 import BackIcon from "../../assets/svg/back/BackIcon";
-import ForwardIcon from "../../assets/svg/forward/ForwardIcon";
-import { Button } from "../../app-core/ui-generics/Button";
+import GuiIcon from "../../assets/svg/gui/GuiIcon";
+import VisualizationIcon from "../../assets/svg/visualization/VisualizationIcon";
 import GraphPicker from "../../graph-components/graph-picker/graph-picker";
 import { getSessionItem } from "../../app-core/session";
 import { useIdentity } from "../../app-core/state/context/identity-context";
@@ -68,10 +68,10 @@ function NavRight({ isDark, introActive = false }: { isDark: boolean; introActiv
 
   const showPicker = (observerMode || hasCompletedSurvey) && !isSurveyActive;
   const showObserverButton = !isSurveyActive || observerMode || hasCompletedSurvey;
-  const observerLabel = observerMode || hasCompletedSurvey ? "Back" : "Check Results";
+  const observerLabel = observerMode || hasCompletedSurvey ? "Back" : "Explore Results";
   const savedEntryId = myEntryId;
   const savedSection = mySection;
-  const showVisualEditorButton = !questionnaireOpen && showObserverButton && observerLabel === "Check Results";
+  const showVisualEditorButton = !questionnaireOpen && showObserverButton && observerLabel === "Explore Results";
   const pickerStyle: PickerOffsetStyle = {
     "--picker-offset": `${String(pickerOffset)}px`,
   };
@@ -133,22 +133,23 @@ function NavRight({ isDark, introActive = false }: { isDark: boolean; introActiv
               type="button"
               className="ui-icon-text-button observe-results"
               onClick={toggleObserverMode}
-              aria-label="Check Results"
+              aria-label="Explore Results"
             >
+              <VisualizationIcon />
               <span>{observerLabel}</span>
-              <ForwardIcon className="ui-icon svg-md" />
             </button>
           )
         )}
         {showVisualEditorButton && (
-          <Button
-            variant="secondary"
-            baseClassName="visual-editor-button"
+          <button
+            type="button"
+            className="ui-icon-text-button visual-editor-button"
             onClick={scrollToVisualEditor}
             aria-label="Visual Editor"
           >
-            Visual Editor
-          </Button>
+            <GuiIcon name="canvas" />
+            <span>Visual Editor</span>
+          </button>
         )}
       </div>
       {showPicker && (
