@@ -1,6 +1,8 @@
 import type { SceneLookupKey } from "../lookup";
 import type { FogLightGradientSpec, FogSceneSpec } from "./types";
+import { ONBOARDING_FOG } from "./onboarding";
 
+export { ONBOARDING_FOG, type OnboardingFog } from "./onboarding";
 export type {
   FogColor,
   FogGradientStop,
@@ -46,6 +48,7 @@ export const FOG: Record<SceneLookupKey, FogSceneSpec | null> = {
   questionnaire: DEFAULT_FOG,
   city: DEFAULT_FOG,
   spotlight: null,
+  onboarding: ONBOARDING_FOG.light,
 } as const;
 
 export const FOG_DARK: Record<SceneLookupKey, FogSceneSpec | null> = {
@@ -53,4 +56,5 @@ export const FOG_DARK: Record<SceneLookupKey, FogSceneSpec | null> = {
   questionnaire: DEFAULT_DARK_FOG,
   city: DEFAULT_DARK_FOG,
   spotlight: null,
+  onboarding: ONBOARDING_FOG.dark,
 } as const;

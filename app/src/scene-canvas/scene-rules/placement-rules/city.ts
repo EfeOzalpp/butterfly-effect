@@ -1,10 +1,6 @@
 // src/scene-canvas/scene-rules/placement-rules/city.ts
-import type { DeviceCount, QuotaAnchor, ScenePlacementRules } from "./types";
-
-const FLAT_QUOTA: QuotaAnchor[] = [
-  { t: 0, pct: 50 },
-  { t: 1, pct: 50 },
-];
+import type { QuotaAnchor, ScenePlacementRules } from "./types";
+import { deviceCount as count, FLAT_QUOTA } from "./helpers";
 
 const C = {
   clouds: [
@@ -49,20 +45,6 @@ const C = {
   ],
 } satisfies Record<string, QuotaAnchor[]>;
 
-function count(counts: DeviceCount): DeviceCount;
-function count(mobile: number, tablet: number, laptop: number): DeviceCount;
-function count(mobileOrCounts: number | DeviceCount, tablet = 0, laptop = 0): DeviceCount {
-  if (typeof mobileOrCounts === "number") {
-    return { mobile: mobileOrCounts, tablet, laptop };
-  }
-
-  return {
-    mobile: mobileOrCounts.mobile ?? 0,
-    tablet: mobileOrCounts.tablet ?? 0,
-    laptop: mobileOrCounts.laptop ?? 0,
-  };
-}
-
 export const CITY_PLACEMENTS: ScenePlacementRules = {
   preset: {
     kind: "zone-communities",
@@ -78,7 +60,7 @@ export const CITY_PLACEMENTS: ScenePlacementRules = {
         },
       },
       {
-        id: "city-sun-2",
+        id: "city-sun-tablet",
         band: "sky",
         center: { x: 0.5, y: 0 },
         radius: { tiles: 2, xDistort: 1.5, yDistort: 0.8 },
@@ -87,7 +69,7 @@ export const CITY_PLACEMENTS: ScenePlacementRules = {
         },
       },
       {
-        id: "city-sun-2",
+        id: "city-sun-mobile",
         band: "sky",
         center: { x: 0.52, y: 0 },
         radius: { tiles: 2, xDistort: 1.5, yDistort: 0.8 },

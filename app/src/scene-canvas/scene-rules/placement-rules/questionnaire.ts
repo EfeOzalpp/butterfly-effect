@@ -1,11 +1,7 @@
 ﻿// src/scene-canvas/scene-rules/placement-rules/questionnaire.ts
 
-import type { DeviceCount, QuotaAnchor, ScenePlacementRules } from "./types";
-
-const FLAT_QUOTA: QuotaAnchor[] = [
-  { t: 0, pct: 50 },
-  { t: 1, pct: 50 },
-];
+import type { QuotaAnchor, ScenePlacementRules } from "./types";
+import { deviceCount as count, FLAT_QUOTA } from "./helpers";
 
 const Q = {
   clouds: [
@@ -49,20 +45,6 @@ const Q = {
     { t: 1, pct: 60 },
   ],
 } satisfies Record<string, QuotaAnchor[]>;
-
-function count(counts: DeviceCount): DeviceCount;
-function count(mobile: number, tablet: number, laptop: number): DeviceCount;
-function count(mobileOrCounts: number | DeviceCount, tablet = 0, laptop = 0): DeviceCount {
-  if (typeof mobileOrCounts === "number") {
-    return { mobile: mobileOrCounts, tablet, laptop };
-  }
-
-  return {
-    mobile: mobileOrCounts.mobile ?? 0,
-    tablet: mobileOrCounts.tablet ?? 0,
-    laptop: mobileOrCounts.laptop ?? 0,
-  };
-}
 
 export const QUESTIONNAIRE_PLACEMENTS: ScenePlacementRules = {
   preset: {

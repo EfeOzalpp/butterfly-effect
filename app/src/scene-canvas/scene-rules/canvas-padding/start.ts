@@ -26,7 +26,7 @@ export const START_PADDING: Record<DeviceType, CanvasPaddingSpec | null> = {
   laptop: {
     rows: 20,
     useTopRatio: 1,
-    horizonPos: 0.54,
+    horizonPos: 0.565,
     forbidden: makeRowForbidden(
       Array.from( { length: 18 } , () => ({ ...LR_0}))
     ),

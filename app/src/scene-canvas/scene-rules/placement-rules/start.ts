@@ -1,11 +1,7 @@
 // src/scene-canvas/scene-rules/placement-rules/start.ts
 
-import type { DeviceCount, QuotaAnchor, ScenePlacementRules } from "./types";
-
-const FLAT_QUOTA: QuotaAnchor[] = [
-  { t: 0, pct: 50 },
-  { t: 1, pct: 50 },
-];
+import type { QuotaAnchor, ScenePlacementRules } from "./types";
+import { deviceCount as count, FLAT_QUOTA } from "./helpers";
 
 const S = {
   clouds: [
@@ -45,10 +41,6 @@ const S = {
     { t: 1, pct: 20 },
   ],
 } satisfies Record<string, QuotaAnchor[]>;
-
-function count(mobile: number, tablet: number, laptop: number): DeviceCount {
-  return { mobile, tablet, laptop };
-}
 
 export const START_PLACEMENTS: ScenePlacementRules = {
   preset: {

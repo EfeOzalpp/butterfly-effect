@@ -1,11 +1,13 @@
 import type { SceneLookupKey } from "../lookup";
 import type { FoliageSceneSpec } from "./types";
 import { SPOTLIGHT_SLIDES, type SpotlightSlide } from "../spotlight/slides";
+import { FOLIAGE_ONBOARDING, FOLIAGE_ONBOARDING_DARK } from "./onboarding";
 
 export type {
   FoliageLayerSpec,
   FoliageSceneSpec,
 } from "./types";
+export { FOLIAGE_ONBOARDING, FOLIAGE_ONBOARDING_DARK, ONBOARDING_FOLIAGE, type OnboardingFoliage } from "./onboarding";
 
 type FoliageByMode = Record<SceneLookupKey, FoliageSceneSpec | null>;
 
@@ -152,6 +154,7 @@ export const FOLIAGE: FoliageByMode = {
   questionnaire: _FOLIAGE,
   city: _FOLIAGE,
   spotlight: SPOTLIGHT_FOLIAGE,
+  onboarding: FOLIAGE_ONBOARDING.temperate,
 } as const;
 
 export const FOLIAGE_DARK: FoliageByMode = {
@@ -159,4 +162,5 @@ export const FOLIAGE_DARK: FoliageByMode = {
   questionnaire: DARK_FOLIAGE,
   city: DARK_FOLIAGE,
   spotlight: SPOTLIGHT_DARK_FOLIAGE,
+  onboarding: FOLIAGE_ONBOARDING_DARK.temperate,
 } as const;

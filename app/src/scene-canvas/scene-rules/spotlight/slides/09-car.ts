@@ -2,6 +2,7 @@ import type { AmbientParticlesSceneSpec } from "../../ambient-particles";
 import type { BackgroundSpec } from "../../backgrounds";
 import { uniformRows } from "../../canvas-padding/helpers";
 import type { ScenePlacementRules } from "../../placement-rules";
+import { FLAT_QUOTA } from "../../placement-rules/helpers";
 import type { SpotlightSlide } from "../types";
 
 const carBackground: BackgroundSpec = {
@@ -33,8 +34,6 @@ const carDarkBackground: BackgroundSpec = {
     ] as const,
   },
 } as const;
-
-const FLAT_QUOTA = [{ t: 0, pct: 50 }, { t: 1, pct: 50 }];
 
 const carRainAmbientParticles: AmbientParticlesSceneSpec = {
   layers: [
