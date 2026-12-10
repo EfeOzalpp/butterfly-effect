@@ -76,7 +76,7 @@ export function LogsBody({
               <th className={`${styles.logsTh} ${styles.logsThSection}`}>Section</th>
               <th className={`${styles.logsTh} ${styles.logsThAvg}`}>Average</th>
               <th className={`${styles.logsTh} ${styles.logsThRank}`}>Rank</th>
-              <th className={`${styles.logsTh} ${styles.logsThQs}`}>Question 1-5</th>
+              <th className={`${styles.logsTh} ${styles.logsThQs}`}>Questions 1-5</th>
             </tr>
           </thead>
           <tbody>

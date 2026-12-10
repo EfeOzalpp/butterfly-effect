@@ -15,7 +15,9 @@
 
 .compactHeaderContent { flex: 1 1 auto; min-width: 0; }
 .compactHeaderContent > * { height: 100%; border-bottom: 0; }
-.compactLogsHeader .compactHeaderContent > * { padding-block: var(--space-md); }
+/* Logs and widgets headers share one padding box, so the compact modal
+   overrides their vertical padding the same way for both. */
+.compactHeaderContent > * { padding-block: var(--space-md); }
 
 .compactWidgetBody { border-top: 1px solid var(--ui-border); }
 

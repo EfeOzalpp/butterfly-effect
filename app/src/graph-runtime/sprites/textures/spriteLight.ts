@@ -1,4 +1,4 @@
-import type { SceneLightContext } from "../../../scene-canvas/modifiers/lighting";
+import { sceneLightPreset, type SceneLightContext } from "../../../scene-canvas/modifiers/lighting";
 
 // Sprite textures are drawn offscreen, so they need their own light context
 // instead of reading the main canvas runtime's scene lighting.
@@ -18,19 +18,14 @@ export function makeSpritePaletteLightContext(
   const h = Math.max(1, sceneH);
 
   return {
+    ...sceneLightPreset(darkMode),
+    // Sprites use a softer intensity than the main scene light.
+    intensity: darkMode ? SPRITE_LIGHT_INTENSITY.moon : SPRITE_LIGHT_INTENSITY.sun,
     sourceX: w * SPRITE_LIGHT_SOURCE.xK,
     sourceY: h * SPRITE_LIGHT_SOURCE.yK,
-    kind: darkMode ? "moon" : "sun",
-    intensity: darkMode ? SPRITE_LIGHT_INTENSITY.moon : SPRITE_LIGHT_INTENSITY.sun,
     paletteClosenessK: SPRITE_PALETTE_CLOSENESS_K,
     sceneW: w,
     sceneH: h,
     sceneDiag: Math.max(1, Math.hypot(w, h)),
-    lightColor: darkMode
-      ? { r: 198, g: 220, b: 255 }
-      : { r: 255, g: 222, b: 168 },
-    shadowColor: darkMode
-      ? { r: 58, g: 76, b: 108 }
-      : { r: 88, g: 114, b: 150 },
   };
 }

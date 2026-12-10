@@ -29,6 +29,7 @@
 
 .logsTitle { margin: 0; font-size: var(--type-p-size); color: var(--ui-text); font-weight: var(--fw-bold); }
 
+/* Same gap as the widgets header's icon buttons. */
 .logsHeaderTools { display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--space-sm); flex-shrink: 0; }
 
 .logsEntryCount { white-space: nowrap; }
@@ -83,6 +84,10 @@
 
 .logsTh { position: sticky; top: -1px; background: var(--ui-bg-surface); background-clip: padding-box; color: var(--ui-text-secondary); font-size: var(--type-label-size); font-weight: var(--fw-bold); text-align: right; padding: 0.55rem 0.75rem; white-space: nowrap; z-index: 3; box-shadow: 0 1px 0 var(--ui-border), 0 6px 14px color-mix(in srgb, var(--ui-bg-surface) 92%, transparent); transform: translateZ(0); }
 
+/* Outer cells line up with the logs header's 1.2rem side padding. */
+.logsTh:first-child, .logsTd:first-child { padding-left: 1.2rem; }
+.logsTh:last-child, .logsTd:last-child { padding-right: 1.2rem; }
+
 .logsThSection { text-align: left; }
 .logsThQs { text-align: left; }
 .logsThAvg { text-align: left; }
@@ -103,7 +108,7 @@
 .logsRow:global(.is-active) { background: var(--ui-bg-surface-hover); }
 .logsRow:focus-visible { outline: 2px solid var(--ui-border-strong); outline-offset: -2px; }
 
-.logsEmpty { padding: 1rem 0.75rem; color: var(--ui-text-muted); font-size: var(--type-label-size); text-align: center; }
+.logsEmpty { padding: 1rem 1.2rem; color: var(--ui-text-muted); font-size: var(--type-label-size); text-align: center; }
 
 .logsHighlight { background: transparent; color: inherit; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.14em; padding: 0; }
 
@@ -111,7 +116,7 @@
    as LogsBody's footerAction prop) on the opposite side from the page
    controls. compact-tools never passes footerAction, so this row is
    pagination-only there. */
-.logsPagination { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: var(--tap-target-sm); padding: var(--container-md); border-top: 1px solid var(--ui-border); }
+.logsPagination { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: var(--tap-target-sm); padding: var(--container-md); }
 
 .logsPaginationControls { display: flex; align-items: center; gap: var(--space-sm); margin-left: auto; }
 

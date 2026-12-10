@@ -75,10 +75,6 @@
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
 }
 
-.optionStudentChooser,
-.optionStaffChooser {
-  border-top: 1px solid var(--ui-border);
-}
 .optionBack {
   border-bottom: 1px solid var(--ui-border);
   display: inline-flex; align-items: center;
