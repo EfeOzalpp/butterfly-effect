@@ -8,7 +8,7 @@ interface CompactLogsHeaderProps extends LogsHeaderProps {
 
 export function CompactLogsHeader({ onClose, ...headerProps }: CompactLogsHeaderProps) {
   return (
-    <div className={`${styles.compactHeader} ${styles.compactLogsHeader}`}>
+    <div className={styles.compactHeader}>
       <div className={styles.compactHeaderContent}>
         <LogsHeader {...headerProps} />
       </div>

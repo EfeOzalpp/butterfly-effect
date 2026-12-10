@@ -53,6 +53,9 @@ export type { EngineControls as CanvasEngineControls } from "./engine/types";
 const FIELD_REFRESH_APPEAR_MS = 180;
 const FIELD_REFRESH_STAGGER_MS = 120;
 
+// Module-scoped so every engine started on the same mount gets a unique frame id.
+let engineSeq = 0;
+
 export function startCanvasEngine(opts: StartCanvasEngineOpts = {}): EngineControls {
   const {
     mount = "#canvas-root",
@@ -63,6 +66,7 @@ export function startCanvasEngine(opts: StartCanvasEngineOpts = {}): EngineContr
     fpsCap,
     initialDarkMode,
     animationActive: initialAnimationActive = true,
+    stableLooks = false,
   } = opts;
 
   const parentEl = ensureMount(mount, zIndex, layout);
@@ -70,8 +74,6 @@ export function startCanvasEngine(opts: StartCanvasEngineOpts = {}): EngineContr
   const style = createEngineStyle(initialDarkMode);
   const inputs = createEngineInputs();
   const field = createEngineField();
-
-  let ENGINE_SEQ = 0;
 
   let sceneProfile: EngineSceneProfile = {
     lookupKey: "start",
@@ -121,10 +123,10 @@ export function startCanvasEngine(opts: StartCanvasEngineOpts = {}): EngineContr
   const engineState: EngineRuntimeState = { field, style, inputs };
   const sceneSource: EngineSceneSource = { getProfile: () => sceneProfile };
   const layoutState: RuntimeLayoutState = { gridCache };
-  const effectState: EngineEffectState = { liveStates, particleStore, sceneSurface };
+  const effectState: EngineEffectState = { liveStates, particleStore, sceneSurface, stableLooks };
   const shapeServices: RuntimeShapeServices = { registry: shapeRegistry };
 
-  const frameId = `${mount}::${String(++ENGINE_SEQ)}`;
+  const frameId = `${mount}::${String(++engineSeq)}`;
 
   const loopDeps: LoopDeps = {
     surface,
@@ -223,6 +225,10 @@ export function startCanvasEngine(opts: StartCanvasEngineOpts = {}): EngineContr
           ? Math.min(style.appearStaggerMs, FIELD_REFRESH_STAGGER_MS)
           : 0
         : style.appearStaggerMs,
+      keepOnTile: stableLooks,
+      forcedAppear: options.appearIds?.length
+        ? { ids: new Set(options.appearIds), appearMs: style.appearMs, appearStaggerMs: 0 }
+        : undefined,
     });
 
     field.items = safeNextItems;
@@ -251,6 +257,7 @@ export function startCanvasEngine(opts: StartCanvasEngineOpts = {}): EngineContr
       style.appearStaggerMs = appearStaggerMs | 0;
     }
     if (typeof args.darkMode === "boolean") style.darkMode = args.darkMode;
+    if ("preset" in args) style.preset = args.preset ?? null;
     if (typeof args.fog === "boolean") style.fog = args.fog;
     if ("shapeLightSource" in args) {
       const source = args.shapeLightSource;
@@ -276,6 +283,7 @@ export function startCanvasEngine(opts: StartCanvasEngineOpts = {}): EngineContr
       const d = args.debug;
       if (typeof d.grid === "boolean") style.debug.grid = d.grid;
       if (typeof d.gridAlpha === "number") style.debug.gridAlpha = Math.max(0, Math.min(1, d.gridAlpha));
+      if ("gridCells" in d) style.debug.gridCells = d.gridCells ?? null;
     }
     requestRender();
   }

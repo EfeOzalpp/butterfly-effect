@@ -78,6 +78,7 @@ export function createRuntimeShapeBaseOptions(args: {
       exposure: style.exposure,
       contrast: style.contrast,
       darkMode: style.darkMode,
+      preset: style.preset ?? undefined,
       lightCtx: args.sceneLight,
     },
     lifecycle: {

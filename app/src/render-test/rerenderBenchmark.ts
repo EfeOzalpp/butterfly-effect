@@ -17,7 +17,7 @@ const METRIC: Metric = (() => {
   return raw === "subtree" || raw === "own" ? raw : "both";
 })();
 
-// One entry per question in BUTTON_QUESTIONS (button-questions.ts), each value
+// One entry per question in BUTTON_QUESTIONS (questions-lookup.ts), each value
 // is how many distinct answer options to select for that question.
 const ANSWERS_PER_QUESTION = [1, 2, 1, 3, 2];
 
@@ -122,7 +122,7 @@ async function run() {
 
   // --- Observer/graph view: open, then close after 3s ---
   // Reachable here because isSurveyActive is still false pre-survey.
-  await page.getByRole("button", { name: "Check Results", exact: true }).click();
+  await page.getByRole("button", { name: "Explore Results", exact: true }).click();
   await page.waitForTimeout(3000);
   await page.getByRole("button", { name: "Back", exact: true }).click();
   await page.waitForTimeout(1000);
@@ -199,9 +199,9 @@ async function run() {
   // --- Graph runtime area (post-submit) ---
   await page.waitForTimeout(1000);
 
-  await page.getByRole("radio", { name: "team", exact: true }).click();
+  await page.getByRole("radio", { name: "Team", exact: true }).click();
   await page.waitForTimeout(2000);
-  await page.getByRole("radio", { name: "solo", exact: true }).click();
+  await page.getByRole("radio", { name: "Solo", exact: true }).click();
   await page.waitForTimeout(1000);
 
   await page.getByRole("button", { name: "Close personalized panel", exact: true }).click();

@@ -11,8 +11,40 @@ import type {
   ScenePlacementRules,
   ShapePlacementRule,
 } from "./types";
+import type { DeviceType } from "../../shared/responsiveness";
 
 export const ONE_PER_DEVICE: DeviceCount = { mobile: 1, tablet: 1, laptop: 1 };
+
+// quota curve that keeps the authored count unchanged across liveAvg.
+export const FLAT_QUOTA: QuotaAnchor[] = [
+  { t: 0, pct: 50 },
+  { t: 1, pct: 50 },
+];
+
+// authoring shorthand: deviceCount(1, 2, 3) or deviceCount({ laptop: 2 }); missing devices become 0.
+export function deviceCount(counts: DeviceCount): DeviceCount;
+export function deviceCount(mobile: number, tablet: number, laptop: number): DeviceCount;
+export function deviceCount(mobileOrCounts: number | DeviceCount, tablet = 0, laptop = 0): DeviceCount {
+  if (typeof mobileOrCounts === "number") {
+    return { mobile: mobileOrCounts, tablet, laptop };
+  }
+
+  return {
+    mobile: mobileOrCounts.mobile ?? 0,
+    tablet: mobileOrCounts.tablet ?? 0,
+    laptop: mobileOrCounts.laptop ?? 0,
+  };
+}
+
+// the authored count for the active device; a rule with no count at all uses the fallback.
+export function resolveDeviceCount(
+  count: DeviceCount | undefined,
+  device: DeviceType,
+  fallbackWhenMissing = 0
+): number {
+  if (!count) return fallbackWhenMissing;
+  return count[device] ?? 0;
+}
 
 export function centerShape(
   shape: ShapeName,

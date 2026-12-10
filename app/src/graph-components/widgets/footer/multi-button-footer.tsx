@@ -30,7 +30,7 @@ export function MultiButtonFooter<T extends string>({
         <button
           key={tool.key}
           type="button"
-          className={`ui-toggle-option ${styles.tab}${activeTool === tool.key ? " is-active" : ""}`}
+          className={`ui-toggle-option ui-toggle-option--accent ${styles.tab}${activeTool === tool.key ? " is-active" : ""}`}
           role="tab"
           aria-selected={activeTool === tool.key}
           onClick={() => { onSelectTool(tool.key); }}

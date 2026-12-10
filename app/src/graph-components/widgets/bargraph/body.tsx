@@ -1,5 +1,5 @@
 import { memo, type Ref } from "react";
-import HintBanner from "../../../app/ui/HintBanner";
+import HintBanner from "../../../app-core/ui-generics/HintBanner";
 import EmptyStateArt from "./emptyArt";
 import { ORDERED_COLORS, ordinalSuffix, percentileBoundsForColor, type BarColor, type Categories } from "./lib/useBarGraph";
 import styles from "./bg.module.css";
@@ -96,10 +96,13 @@ function BarGraphBody({
   const graphBody = (
     <>
       <div className={styles.container} ref={barsRef}>
-        {ORDERED_COLORS.map((color) => {
+        {ORDERED_COLORS.map((color, index) => {
           const count = categories[color];
           const heightPercentage = count > 0 ? (count / totalCount) * 100 : 0;
-          const countLabel = count === 0 ? "-" : count === 1 ? "1 Person" : `${String(count)} People`;
+          // Only the first bar spells out the unit; the rest show just the number.
+          // The screen-reader label always keeps the unit.
+          const countLabel = count === 0 ? "No people" : count === 1 ? "1 Person" : `${String(count)} People`;
+          const countText = count === 0 ? "-" : index === 0 ? countLabel : String(count);
           const [pctFrom, pctTo] = percentileBoundsForColor(color, categories, totalCount);
           const percentileLabel = `${ordinalSuffix(Math.round(pctFrom))}–${ordinalSuffix(Math.round(pctTo))} percentile`;
 
@@ -142,7 +145,7 @@ function BarGraphBody({
             >
               <div className={styles.labelWrap}>
                 <span className={styles.label}>
-                  <p>{countLabel}</p>
+                  <p>{countText}</p>
                 </span>
                 <div className={styles.tip}>
                   <HintBanner

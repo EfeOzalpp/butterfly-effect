@@ -144,9 +144,3 @@ export function registerEngineFrame(
     },
   };
 }
-
-export function unregisterEngineFrame(id: string) {
-  entries.delete(id);
-  sortedCache = null;
-  stopIfIdle();
-}

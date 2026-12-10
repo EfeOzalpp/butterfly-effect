@@ -11,7 +11,7 @@
   width: 100%;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  background: var(--ui-bg-surface-50);
+  background: var(--ui-bg-surface);
 }
 
 .topRow,
@@ -45,7 +45,29 @@
   inset: 0;
   z-index: 1100;
   overflow: hidden;
-  background: var(--ui-bg-surface-50);
+  background: var(--ui-bg-surface);
+}
+
+.root,
+.fullscreen {
+  cursor: var(--editor-cursor-default, default);
+}
+
+:is(.root, .fullscreen) button {
+  cursor: var(--editor-cursor-pointer, pointer);
+}
+
+:is(.root, .fullscreen) button:is(:disabled, [aria-disabled="true"]) {
+  cursor: var(--editor-cursor-default, default);
+}
+
+/* Dark mode only: the editor's long dividers sit against the lighter workspace
+   and disappear at the app-wide 8% border, so everything inside the editor
+   uses a slightly stronger one (between --ui-border and --ui-border-strong).
+   Light mode uses the app-wide border. */
+:global(:root[data-theme="dark"]) .workspace,
+:global(:root[data-theme="dark"]) .fullscreen {
+  --ui-border: rgba(255, 255, 255, 0.14);
 }
 
 @media (max-width: 1024px) {
@@ -57,6 +79,8 @@
 @media (min-width: 1025px) {
   .root {
     width: auto;
-    margin-inline: 4rem;
+    /* Grows with the window: none up to 1100px wide, the full 4rem from 1600px, so small
+       laptops keep the editor big. The 3.2rem padding stays at every width. */
+    margin-inline: clamp(0rem, 12.8vw - 8.8rem, 4rem);
   }
 }

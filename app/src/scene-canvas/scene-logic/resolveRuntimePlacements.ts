@@ -1,8 +1,5 @@
 import type { ScenePlacementRules } from "../scene-rules/placement-rules";
-
-function positiveModulo(value: number, length: number) {
-  return ((value % length) + length) % length;
-}
+import { positiveModulo } from "../shared/math";
 
 export function resolveRuntimePlacements(
   placements: ScenePlacementRules,

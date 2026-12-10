@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { useSurveyDataStore } from "../../../app/state/survey-data-store";
+import { useSurveyDataStore } from "../../../app-core/state/stores/survey-data-store";
 import styles from "../logs.module.css";
 import { PAGE_SIZE, type SortKey } from "./constants";
 import { fmt, fmtQs, formatSectionLabel } from "./format";
@@ -19,7 +19,7 @@ export function useLogsPanel(onClose: () => void) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [filterFocused, setFilterFocused] = useState(false);
   const [sortMenuOpen, setSortMenuOpen] = useState(false);
-  const [sortBy, setSortBy] = useState<SortKey>("time");
+  const [sortBy, setSortBy] = useState<SortKey>("q2");
   const [activeRowId, setActiveRowId] = useState<string | null>(null);
   const filterInputRef = useRef<HTMLInputElement | null>(null);
   const tableWrapRef = useRef<HTMLDivElement | null>(null);

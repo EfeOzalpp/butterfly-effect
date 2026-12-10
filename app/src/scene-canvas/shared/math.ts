@@ -15,6 +15,16 @@ export function finiteNumber(value: number | undefined, fallback: number): numbe
   return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
+/** Modulo that always lands in [0, length), e.g. for cycling through preset entries. */
+export function positiveModulo(value: number, length: number): number {
+  return ((value % length) + length) % length;
+}
+
+/** Stringified number rounded to 1/precision, for cache keys. Non-finite values become "0". */
+export function roundedKey(value: number | undefined, precision = 10): string {
+  return String(Math.round(finiteNumber(value, 0) * precision) / precision);
+}
+
 export function smoothstep01(t: number): number {
   const c = clamp01(t);
   return c * c * (3 - 2 * c);

@@ -1,4 +1,4 @@
-import type { DeviceKey } from "../../state/editor-state-context";
+import type { DeviceKey } from "../../state/editorStateStore";
 
 interface DeviceCanvasConfig {
   widthScale: number;

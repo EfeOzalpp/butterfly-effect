@@ -85,6 +85,16 @@ const BUS_BASE_PALETTE: BusPalette = {
   wheel: { r: 40, g: 40, b: 40 },
 };
 
+// Desert preset: base palette with sand instead of grass (day; see *_DESERT_DARK_PALETTE for night).
+const BUS_DESERT_PALETTE: BusPalette = {
+  ...BUS_BASE_PALETTE,
+  grass: [
+    { r: 206, g: 174, b: 112 },
+    { r: 222, g: 192, b: 130 },
+    { r: 196, g: 164, b: 104 },
+  ],
+};
+
 const BUS_DARK_PALETTE: BusPalette = {
   grass: [
     { r: 52, g: 96, b: 104 },
@@ -132,6 +142,33 @@ const BUS_DARK_PALETTE: BusPalette = {
   wheel: { r: 45, g: 48, b: 58 },
 };
 
+// Desert preset at night: dark palette with moonlit sand instead of grass.
+const BUS_DESERT_DARK_PALETTE: BusPalette = {
+  ...BUS_DARK_PALETTE,
+  grass: [
+    { r: 108, g: 100, b: 84 },
+    { r: 118, g: 108, b: 90 },
+    { r: 100, g: 94,  b: 80 },
+  ],
+  grassByLight: {
+    far: [
+      { r: 122, g: 110, b: 92 },
+      { r: 128, g: 114, b: 96 },
+      { r: 116, g: 106, b: 90 },
+    ],
+    mid: [
+      { r: 112, g: 104, b: 88 },
+      { r: 118, g: 108, b: 92 },
+      { r: 106, g: 98,  b: 84 },
+    ],
+    near: [
+      { r: 104, g: 102, b: 94 },
+      { r: 110, g: 106, b: 96 },
+      { r: 98,  g: 96,  b: 90 },
+    ],
+  },
+};
+
 /**
  * Draws a bus that scales on small/mobile tiles.
  * Variety is driven by identity seed data or tile footprint so texture caching will
@@ -152,7 +189,9 @@ export function drawBus(
   const pass = shapePass(opts);
 
   const darkMode = style.darkMode === true;
-  const pal = style.palette ?? (darkMode ? BUS_DARK_PALETTE : BUS_BASE_PALETTE);
+  const pal = style.palette ?? (darkMode ? (style.preset === "desert" ? BUS_DESERT_DARK_PALETTE : BUS_DARK_PALETTE)
+    : style.preset === "desert" ? BUS_DESERT_PALETTE
+    : BUS_BASE_PALETTE);
   const ex = finiteNumber(style.exposure, 1);
   const ct = finiteNumber(style.contrast, 1);
   const alpha = finiteNumber(style.alpha, 235);

@@ -1,11 +1,7 @@
 // src/scene-canvas/scene-rules/placement-rules/start.ts
 
-import type { DeviceCount, QuotaAnchor, ScenePlacementRules } from "./types";
-
-const FLAT_QUOTA: QuotaAnchor[] = [
-  { t: 0, pct: 50 },
-  { t: 1, pct: 50 },
-];
+import type { QuotaAnchor, ScenePlacementRules } from "./types";
+import { deviceCount as count, FLAT_QUOTA } from "./helpers";
 
 const S = {
   clouds: [
@@ -46,10 +42,6 @@ const S = {
   ],
 } satisfies Record<string, QuotaAnchor[]>;
 
-function count(mobile: number, tablet: number, laptop: number): DeviceCount {
-  return { mobile, tablet, laptop };
-}
-
 export const START_PLACEMENTS: ScenePlacementRules = {
   preset: {
     kind: "zone-communities",
@@ -82,16 +74,7 @@ export const START_PLACEMENTS: ScenePlacementRules = {
           sun: { count: count(1, 0, 0), quota: FLAT_QUOTA },
         },
       },
-      {
-        id: "weather-right-close",
-        band: "sky",
-        center: { x: 0.65, y: 0},
-        radius: { tiles: 6, xDistort: 3, yTiles: 0.6 },
-        shapes: {
-          clouds: { count: count(0, 0, 2), quota: S.clouds },
-          snow: { count: count(0, 0, 1), quota: S.snow },
-        },
-      },
+
       {
         id: "weather-right-close-2",
         band: "sky",

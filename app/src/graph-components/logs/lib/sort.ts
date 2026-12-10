@@ -16,7 +16,6 @@ export function sortRows(data: SurveyRow[], sortBy: SortKey): SurveyRow[] {
 
   switch (sortBy) {
     case "average":
-    case "rank":
       return [...data].sort((a, b) => (b.avgWeight ?? 0) - (a.avgWeight ?? 0));
     case "q1":
       return [...data].sort((a, b) => (b.q1 ?? 0) - (a.q1 ?? 0));

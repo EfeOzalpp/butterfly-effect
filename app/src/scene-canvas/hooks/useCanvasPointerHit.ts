@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { hitTestFieldItem } from "../grid-layout/viewportCoords";
+import { hitTestFieldItem } from "../runtime/geometry/hitTest";
 import type { EngineFieldItem } from "../runtime/engine/field";
 import type { useCanvasEngine } from "./useCanvasEngine";
 

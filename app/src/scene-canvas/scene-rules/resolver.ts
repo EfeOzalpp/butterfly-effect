@@ -9,6 +9,8 @@ import {
   BACKGROUNDS_CITY,
   BACKGROUNDS_CITY_DARK,
   BACKGROUNDS_LIGHT,
+  BACKGROUNDS_ONBOARDING,
+  BACKGROUNDS_ONBOARDING_DARK,
   BACKGROUNDS_QUESTIONNAIRE,
   BACKGROUNDS_QUESTIONNAIRE_DARK,
   BACKGROUNDS_SPOTLIGHT,
@@ -22,7 +24,13 @@ import {
   type AmbientParticlesSceneSpec,
 } from "./ambient-particles";
 import { FOG, FOG_DARK, type FogSceneSpec } from "./fog";
-import { FOLIAGE, FOLIAGE_DARK, type FoliageSceneSpec } from "./foliage";
+import {
+  FOLIAGE,
+  FOLIAGE_DARK,
+  FOLIAGE_ONBOARDING,
+  FOLIAGE_ONBOARDING_DARK,
+  type FoliageSceneSpec,
+} from "./foliage";
 import { DEFAULT_RENDER_CACHE_POLICY } from "../runtime/render/cache-policy";
 import type { DeviceCountScale } from "../shared/responsiveness";
 
@@ -34,6 +42,7 @@ const LANDSCAPE_COUNT_SCALE: Record<SceneLookupKey, DeviceCountScale> = {
   questionnaire: { mobile: 2, tablet: 0.8 },
   city: { mobile: 1.2, tablet: 1.2 },
   spotlight: {},
+  onboarding: { mobile: 1.6, tablet: 1.4 },
 };
 
 function rulesForLookupKey(lookupKey: SceneLookupKey): SceneRules {
@@ -41,6 +50,13 @@ function rulesForLookupKey(lookupKey: SceneLookupKey): SceneRules {
     return {
       padding: CANVAS_PADDING.start,
       placements: SHAPE_PLACEMENTS.start,
+    };
+  }
+
+  if (lookupKey === "onboarding") {
+    return {
+      padding: CANVAS_PADDING.onboarding,
+      placements: SHAPE_PLACEMENTS.onboarding,
     };
   }
 
@@ -85,6 +101,13 @@ function backgroundForState(
       : BACKGROUNDS_SPOTLIGHT.spotlight;
   }
 
+  if (state.lookupKey === "onboarding") {
+    const preset = state.preset ?? "temperate";
+    return context.darkMode
+      ? BACKGROUNDS_ONBOARDING_DARK[preset]
+      : BACKGROUNDS_ONBOARDING[preset];
+  }
+
   return context.darkMode ? BACKGROUNDS_START_DARK.start : BACKGROUNDS_LIGHT.start;
 }
 
@@ -108,6 +131,13 @@ function foliageForState(
   state: SceneState,
   context: SceneProfileContext
 ): FoliageSceneSpec | null {
+  if (state.lookupKey === "onboarding") {
+    const preset = state.preset ?? "temperate";
+    return context.darkMode
+      ? FOLIAGE_ONBOARDING_DARK[preset]
+      : FOLIAGE_ONBOARDING[preset];
+  }
+
   return context.darkMode ? FOLIAGE_DARK[state.lookupKey] : FOLIAGE[state.lookupKey];
 }
 

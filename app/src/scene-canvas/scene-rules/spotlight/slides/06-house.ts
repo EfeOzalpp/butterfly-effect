@@ -1,6 +1,7 @@
 import type { BackgroundSpec } from "../../backgrounds";
 import { uniformRows } from "../../canvas-padding/helpers";
 import type { ScenePlacementRules } from "../../placement-rules";
+import { FLAT_QUOTA } from "../../placement-rules/helpers";
 import type { SpotlightSlide } from "../types";
 
 const houseBackground: BackgroundSpec = {
@@ -43,8 +44,6 @@ const houseDarkBackground: BackgroundSpec = {
     flickerHz: [[0.42, 0.98], [0.14, 0.34]],
   },
 } as const;
-
-const FLAT_QUOTA = [{ t: 0, pct: 50 }, { t: 1, pct: 50 }];
 
 const housePlacement: ScenePlacementRules = {
   preset: {

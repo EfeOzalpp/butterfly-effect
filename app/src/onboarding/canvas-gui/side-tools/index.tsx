@@ -2,7 +2,7 @@ import { useRef } from "react";
 
 import floatingStyles from "../shared/floating-tools.module.css";
 import { HoverHintProvider } from "../shared/hover-hint";
-import { useEditorState } from "../state/editor-state-context";
+import { useEditorStateStore } from "../state/editorStateStore";
 import Fullscreen from "./fullscreen/index";
 import Grid from "./grid/index";
 import HideTooling from "./hide-tooling/index";
@@ -12,8 +12,8 @@ import styles from "./side-tools.module.css";
 
 export default function SideTools({ floating = false }: { floating?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const { state } = useEditorState();
-  const collapsed = floating && state.toolingCollapsed;
+  const toolingCollapsed = useEditorStateStore((s) => s.toolingCollapsed);
+  const collapsed = floating && toolingCollapsed;
   const className = [
     styles.root,
     floating ? styles.floating : "",

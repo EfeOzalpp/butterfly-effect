@@ -5,17 +5,10 @@ import type { SceneState } from "./lookup";
 import type { SceneProfileContext } from "./profile";
 import { resolveProfile } from "./resolver";
 
-// host definitions pick one of these rule sets for their canvas.
-export const SCENE_RULESETS = {
-  intro: defineRuleSet("intro", (state: SceneState, context: SceneProfileContext) =>
-    resolveProfile(state, context)
-  ),
-
-  city: defineRuleSet("city", (state: SceneState, context: SceneProfileContext) =>
-    resolveProfile(state, context)
-  ),
-
-  spotlight: defineRuleSet("spotlight", (state: SceneState, context: SceneProfileContext) =>
-    resolveProfile(state, context)
-  ),
-} as const;
+// Default rule set: resolves every scene through the lookup-keyed resolver.
+// Host definitions still carry their own `ruleset` field so a host can be
+// pointed at a different rule set (e.g. an editor-driven one) without
+// touching the engine.
+export const SCENE_RULESET = defineRuleSet("scene", (state: SceneState, context: SceneProfileContext) =>
+  resolveProfile(state, context)
+);

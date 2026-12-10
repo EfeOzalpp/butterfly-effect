@@ -17,7 +17,3 @@ export function copyRuntimeShapeOptionsInto(
   target.pass = copyGroup(source.pass);
   return target;
 }
-
-export function cloneRuntimeShapeOptions(source: RuntimeShapeOptions): RuntimeShapeOptions {
-  return copyRuntimeShapeOptionsInto({}, source);
-}

@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
-import { usePreferences } from "../../../../app/state/preferences-context";
+import { useShallow } from "zustand/react/shallow";
+
+import { usePreferences } from "../../../../app-core/state/context/preferences-context";
 import ChevronIcon from "../../../../assets/svg/chevron/ChevronIcon";
 import { HoverHintTarget } from "../../shared/hover-hint";
-import { useEditorState, type AssetKey } from "../../state/editor-state-context";
+import { useEditorStateStore, type AssetKey } from "../../state/editorStateStore";
 import shared from "../top-tools.module.css";
 import styles from "./assets.module.css";
 
@@ -23,7 +25,9 @@ const ASSETS = [
 
 export default function Assets() {
   const { darkMode } = usePreferences();
-  const { state, dispatch } = useEditorState();
+  const { activeAsset, setAsset } = useEditorStateStore(
+    useShallow((s) => ({ activeAsset: s.activeAsset, setAsset: s.setAsset }))
+  );
   const [dragging, setDragging] = useState(false);
   const [scrollEdges, setScrollEdges] = useState({ left: false, right: true });
   const optionsRef = useRef<HTMLDivElement>(null);
@@ -163,7 +167,7 @@ export default function Assets() {
           }}
         >
           {ASSETS.map((asset) => {
-            const active = state.activeAsset === asset.key;
+            const active = activeAsset === asset.key;
             const label = asset.key === "sun" && darkMode ? "Moon" : asset.label;
 
             return (
@@ -171,9 +175,9 @@ export default function Assets() {
                 <button
                   type="button"
                   role="radio"
-                  className={`ui-toggle-option${active ? " is-active" : ""}`}
+                  className={`ui-toggle-option ui-toggle-option--accent${active ? " is-active" : ""}`}
                   aria-checked={active}
-                  onClick={() => { dispatch({ type: "set-asset", asset: asset.key }); }}
+                  onClick={() => { setAsset(asset.key); }}
                 >
                   {label}
                 </button>

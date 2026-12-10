@@ -1,9 +1,9 @@
-export type SortKey = "time" | "average" | "rank" | "q1" | "q2" | "q3" | "q4" | "q5";
+// no "Rank": rank is the order by average, so it sorted the same as Average
+export type SortKey = "time" | "average" | "q1" | "q2" | "q3" | "q4" | "q5";
 
 export const SORT_OPTIONS: { key: SortKey; label: string }[] = [
   { key: "time", label: "Latest" },
   { key: "average", label: "Average" },
-  { key: "rank", label: "Rank" },
   { key: "q1", label: "Question 1" },
   { key: "q2", label: "Question 2" },
   { key: "q3", label: "Question 3" },

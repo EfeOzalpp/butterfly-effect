@@ -37,12 +37,7 @@ export function createFoliageLayerCache() {
 
     if (key !== cacheKey || spec !== lastSpec) {
       clearOffscreenEntry(entry);
-      const fakeP = {
-        drawingContext: entry.ctx,
-        width: entry.bounds.w,
-        height: entry.bounds.h,
-      } as unknown as PLike;
-      drawFoliageLayer({ p: fakeP, spec, liveAvg, anchors });
+      drawFoliageLayer({ p: entry.p, spec, liveAvg, anchors });
       cacheKey = key;
       lastSpec = spec;
     }

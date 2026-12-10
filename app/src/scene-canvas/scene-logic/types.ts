@@ -5,7 +5,7 @@ import type { GridFootprint } from "../shared/geometry";
 import type { CanvasPaddingPolicy } from "../scene-rules/canvas-padding";
 import type { ShapeName } from "../scene-rules/shapeCatalog";
 import type { Size } from "../scene-rules/shapeFootprints";
-import type { ScenePlacementRules } from "../scene-rules/placement-rules/index";
+import type { ScenePlacementRules, ZoneSpot } from "../scene-rules/placement-rules/index";
 import type { ProceduralZoneBand } from "../scene-rules/placement-rules";
 import type { EngineFieldItem } from "../runtime/engine/field";
 import type { DeviceCountScale, DeviceType } from "../shared/responsiveness";
@@ -16,6 +16,8 @@ export interface PoolItem {
   id: EngineFieldItem["id"];
   shape: ShapeName;
   zoneIndex?: number;   // explicit per-shape zone lookup only
+  /** with zoneIndex: the exact spot inside that zone (zoneSpots.ts) instead of packing */
+  zoneSpot?: ZoneSpot;
   size: Size;           // footprint grid dimensions
   point?: {
     xK: number;

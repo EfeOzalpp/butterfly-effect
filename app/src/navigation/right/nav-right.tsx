@@ -3,14 +3,14 @@ import { memo, useState } from "react";
 
 import ColorToggle from "./theme-toggle";
 import BackIcon from "../../assets/svg/back/BackIcon";
-import ForwardIcon from "../../assets/svg/forward/ForwardIcon";
-import { Button } from "../../app/ui/Button";
+import GuiIcon from "../../assets/svg/gui/GuiIcon";
+import VisualizationIcon from "../../assets/svg/visualization/VisualizationIcon";
 import GraphPicker from "../../graph-components/graph-picker/graph-picker";
-import { getSessionItem } from "../../app/session";
-import { useIdentity } from "../../app/state/identity-context";
+import { getSessionItem } from "../../app-core/session";
+import { useIdentity } from "../../app-core/state/context/identity-context";
 import { useShallow } from "zustand/react/shallow";
-import { useUiStore } from "../../app/state/ui-store";
-import { useSurveyDataStore } from "../../app/state/survey-data-store";
+import { useUiStore } from "../../app-core/state/stores/ui-store";
+import { useSurveyDataStore } from "../../app-core/state/stores/survey-data-store";
 import { useWindowAspectRatio } from "../../lib/hooks/useWindowAspectRatio";
 import { useWindowWidth } from "../../lib/hooks/useWindowWidth";
 import { isDesktopWidth, isTabletWidth } from "../../lib/responsive/breakpoints";
@@ -58,6 +58,7 @@ function NavRight({ isDark, introActive = false }: { isDark: boolean; introActiv
   const { myEntryId, mySection, setMyEntryId, setMySection, setMyRole } = useIdentity();
   const windowWidth = useWindowWidth();
   const aspectRatio = useWindowAspectRatio();
+
   const [pickerOpen, setPickerOpen] = useState(false);
   const pickerOffset = isDesktopWidth(windowWidth)
     ? desktopGraphToolsOffsetPx(windowWidth, logsOpen, widgetsOpen, aspectRatio)
@@ -67,10 +68,10 @@ function NavRight({ isDark, introActive = false }: { isDark: boolean; introActiv
 
   const showPicker = (observerMode || hasCompletedSurvey) && !isSurveyActive;
   const showObserverButton = !isSurveyActive || observerMode || hasCompletedSurvey;
-  const observerLabel = observerMode || hasCompletedSurvey ? "Back" : "Check Results";
+  const observerLabel = observerMode || hasCompletedSurvey ? "Back" : "Explore Results";
   const savedEntryId = myEntryId;
   const savedSection = mySection;
-  const showVisualEditorButton = !questionnaireOpen && showObserverButton && observerLabel === "Check Results";
+  const showVisualEditorButton = !questionnaireOpen && showObserverButton && observerLabel === "Explore Results";
   const pickerStyle: PickerOffsetStyle = {
     "--picker-offset": `${String(pickerOffset)}px`,
   };
@@ -117,18 +118,6 @@ function NavRight({ isDark, introActive = false }: { isDark: boolean; introActiv
     <>
       <div className={cx("right", isDark && "is-dark", introActive && "nav-first-enter")}>
         <ColorToggle />
-
-        {showVisualEditorButton && (
-          <Button
-            variant="secondary"
-            baseClassName="visual-editor-button"
-            onClick={scrollToVisualEditor}
-            aria-label="Visual Editor"
-          >
-            Visual Editor
-          </Button>
-        )}
-
         {showObserverButton && (
           observerLabel === "Back" ? (
             <button
@@ -144,12 +133,23 @@ function NavRight({ isDark, introActive = false }: { isDark: boolean; introActiv
               type="button"
               className="ui-icon-text-button observe-results"
               onClick={toggleObserverMode}
-              aria-label="Check Results"
+              aria-label="Explore Results"
             >
+              <VisualizationIcon />
               <span>{observerLabel}</span>
-              <ForwardIcon className="ui-icon svg-md" />
             </button>
           )
+        )}
+        {showVisualEditorButton && (
+          <button
+            type="button"
+            className="ui-icon-text-button visual-editor-button"
+            onClick={scrollToVisualEditor}
+            aria-label="Visual Editor"
+          >
+            <GuiIcon name="canvas" />
+            <span>Visual Editor</span>
+          </button>
         )}
       </div>
       {showPicker && (

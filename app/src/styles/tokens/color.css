@@ -4,7 +4,7 @@
 
 :root {
   /* Main background surfaces */
-  --ui-bg-page: #ede8e5;
+  --ui-bg-page: #f1edea;
   /* Graph */
   --graph-bg: #f8f3ef;
 
@@ -32,6 +32,9 @@
   --inactive-accent-color-hover: rgb(185, 173, 164);
 
   --ui-drop-shadow: rgba(239, 240, 250, 0.6);
+  --ui-modal-drop-shadow: rgba(239, 240, 250, 0.28);
+  --ui-popover-drop-shadow: rgba(239, 240, 250, 0.16);
+  --ui-hint-drop-shadow: rgba(0, 0, 0, 0.06);
 
   /* Text and misc color */
   --ui-text-title: linear-gradient(120deg, #9ce7eb 0%, #759bc6 55%);
@@ -46,7 +49,7 @@
   --gam-glow-dark-base: #21201e;
 
   /* Border color */
-  --ui-border: #cbd5e1;
+  --ui-border: #d6dde7;
   --ui-border-strong: #879cba;
 
   /* Icons */
@@ -68,19 +71,22 @@
   --hint-border: rgba(100, 116, 139, 0.22);
   --hint-svg: var(--hint-text);
 
-  /* graph signal colors - RGB triplets for rgba() composition in keyframes */
-  --graph-green-hi-rgb: 0, 220, 60;
-  --graph-green-lo-rgb: 140, 220, 110;
-  --graph-yellow-hi-rgb: 255, 203, 70;
-  --graph-yellow-lo-rgb: 245, 233, 70;
-  --graph-red-hi-rgb: 240, 108, 13;
-  --graph-red-lo-rgb: 211, 95, 93;
+  /* graph signal colors - RGB triplets for rgba() composition in keyframes.
+     hi = palette color (#82B879 / #EAC65D / #D99561), lo = softer tint it pulses from. */
+  --graph-green-hi-rgb: 130, 184, 121;
+  --graph-green-lo-rgb: 152, 198, 143;
+  --graph-yellow-hi-rgb: 234, 198, 93;
+  --graph-yellow-lo-rgb: 240, 212, 128;
+  --graph-red-hi-rgb: 217, 149, 97;
+  --graph-red-lo-rgb: 226, 168, 124;
   --graph-bar-border: rgba(212, 212, 212, 0.8);
 }
 
 :root[data-theme="dark"] {
   /* Main color */
   --ui-bg-page: #222329;
+  /* Same blue hues as light mode, lifted to read against the night sky. */
+  --ui-text-title: linear-gradient(120deg, #94c6e6 0%, #7397cb 55%);
   /* Graph */
   --graph-bg:#222329;
 
@@ -108,6 +114,9 @@
   --inactive-accent-color-hover: #847f7e;
 
   --ui-drop-shadow: rgba(0, 0, 0, 0.4);
+  --ui-modal-drop-shadow: rgba(0, 0, 0, 0.3);
+  --ui-popover-drop-shadow: rgba(0, 0, 0, 0.18);
+  --ui-hint-drop-shadow: rgba(0, 0, 0, 0.08);
 
   --ui-text: rgb(255, 255, 255);
   --ui-title: rgb(255, 255, 255);
@@ -136,26 +145,24 @@
   --hint-border: rgba(255, 255, 255, 0.1);
   --hint-svg: var(--hint-text);
 
-  /* graph signal colors - blue-shifted for dark bg */
-  --graph-green-hi-rgb: 35, 195, 115;
-  --graph-green-lo-rgb: 70, 178, 135;
-  --graph-yellow-hi-rgb: 195, 188, 90;
-  --graph-yellow-lo-rgb: 178, 195, 105;
-  --graph-red-hi-rgb: 205, 78, 88;
-  --graph-red-lo-rgb: 178, 60, 108;
+  /* graph signal colors - same palette hues as light mode, slightly deeper for the dark bg */
+  --graph-green-hi-rgb: 120, 172, 112;
+  --graph-green-lo-rgb: 104, 154, 98;
+  --graph-yellow-hi-rgb: 214, 182, 88;
+  --graph-yellow-lo-rgb: 194, 164, 80;
+  --graph-red-hi-rgb: 200, 136, 90;
+  --graph-red-lo-rgb: 180, 120, 80;
   --graph-bar-border: rgba(70, 75, 90, 0.7);
 }
 
 @media (max-width: 767px) {
   :root[data-theme="dark"] {
     --ui-questionnaire-title: linear-gradient(150deg, rgb(240, 240, 240), rgba(255, 255, 255, 0.71));
-    --ui-text-title: linear-gradient(150deg, rgb(245, 245, 245), rgba(255, 255, 255, 0.676));
   }
 }
 
 @media (min-width: 768px) {
   :root[data-theme="dark"] {
     --ui-questionnaire-title: linear-gradient(150deg, rgb(248, 248, 248), rgba(255, 255, 255, 0.86));
-    --ui-text-title: linear-gradient(150deg, rgb(255, 255, 255), rgba(255, 255, 255, 0.753));
   }
 }

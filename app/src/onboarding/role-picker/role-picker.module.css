@@ -19,7 +19,7 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-lg);
-  background: var(--ui-bg-surface-50);
+  background: var(--ui-bg-surface);
 }
 :global(.survey.survey-step.role-select) .onboarding {
   padding: var(--space-lg-4x) var(--space-md) var(--space-lg-4x);
@@ -53,6 +53,8 @@
    just this - .role-step__heading is exclusively role-step.tsx's own,
    there's no reason for its styling to live in two files. */
 .roleStepHeading { display: flex; flex-direction: column; align-items: center; }
+/* Even line lengths instead of a long first line and a short tail. */
+.roleStepHeading h2 { text-wrap: balance; }
 
 @media (max-width: 767px) {
   :global(.survey-section:has(.survey.survey-step.role-select)) { height: 100%; }

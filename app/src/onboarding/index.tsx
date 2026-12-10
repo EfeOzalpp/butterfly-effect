@@ -3,18 +3,19 @@ import React, { Profiler, Suspense, useCallback, useEffect, useMemo, useReducer,
 import { profilerOnRender, recordOwnRender } from '../render-test/renderProfilerStats';
 
 import { useShallow } from "zustand/react/shallow";
-import { useUiStore } from "../app/state/ui-store";
+import { useUiStore } from "../app-core/state/stores/ui-store";
 import "../styles/onboarding.css";
 import "../styles/questionnaire.css";
 
-import { ROLE_SECTIONS } from "./section-picker/sections";
-import type { RoleSection, SectionItem, SectionOption } from "./section-picker/sections";
-import { ButtonQuestionnaireFlow } from "./questionnaire";
-import { showDuplicateSurveyNotice } from "../app/notices";
+import { ROLE_SECTIONS } from "../domain/survey/sections";
+import type { RoleSection } from "../domain/survey/sections";
+import type { SectionItem, SectionOption } from "./section-picker/sections";
+import ButtonQuestionnaireFlow from "./questionnaire";
+import { showDuplicateSurveyNotice } from "../app-core/notices";
 import { surveyReducer, initialSurveyState, type Audience } from "./survey-reducer";
 import { useSurveySubmission } from "./useSurveySubmission";
 import { track } from "../lib/posthog";
-import { getSessionItem } from "../app/session";
+import { getSessionItem } from "../app-core/session";
 
 // RoleStep/CanvasInfo/CanvasGui render on the very first paint for every visitor
 // (stage === 'role' is the initial state), so lazy-loading them gained no

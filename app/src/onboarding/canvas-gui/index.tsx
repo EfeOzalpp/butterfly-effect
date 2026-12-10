@@ -1,18 +1,33 @@
-import { useEffect } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import { useShallow } from "zustand/react/shallow";
 
+import { usePreferences } from "../../app-core/state/context/preferences-context";
 import styles from "./canvas-gui.module.css";
+import { resolveEditorCursor } from "./shared/editor-cursor";
 import SideTools from "./side-tools";
-import { useEditorState } from "./state/editor-state-context";
-import EditorStateProvider from "./state/editor-state-provider";
+import { useEditorStateStore } from "./state/editorStateStore";
 import TopTools from "./top-tools/index";
 import CanvasWorkspace from "./workspace";
 
-function CanvasGuiContent() {
-  const { state } = useEditorState();
+export default function CanvasGui() {
+  const { darkMode } = usePreferences();
+  const [cursorColor, setCursorColor] = useState("");
+  const { isFullscreen, toolingCollapsed } = useEditorStateStore(
+    useShallow((s) => ({ isFullscreen: s.isFullscreen, toolingCollapsed: s.toolingCollapsed }))
+  );
 
   useEffect(() => {
-    if (!state.isFullscreen) return;
+    const frame = window.requestAnimationFrame(() => {
+      const color = getComputedStyle(document.documentElement).getPropertyValue("--ui-text").trim();
+      setCursorColor(color);
+    });
+
+    return () => { window.cancelAnimationFrame(frame); };
+  }, [darkMode]);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -20,13 +35,18 @@ function CanvasGuiContent() {
     return () => {
       document.body.style.overflow = previousOverflow;
     };
-  }, [state.isFullscreen]);
+  }, [isFullscreen]);
+
+  const cursorStyle = {
+    "--editor-cursor-default": resolveEditorCursor("select", cursorColor),
+    "--editor-cursor-pointer": resolveEditorCursor("pointer", cursorColor),
+  } as CSSProperties;
 
   return (
     <>
-      <section id="visual-editor" className={styles.root} aria-label="Canvas GUI">
+      <section id="visual-editor" className={styles.root} style={cursorStyle} aria-label="Canvas GUI">
         <div className={styles.workspace} aria-label="Canvas workspace">
-          {!state.isFullscreen && (
+          {!isFullscreen && (
             <>
               <div className={styles.topRow}>
                 <div className={styles.heading}>
@@ -37,29 +57,21 @@ function CanvasGuiContent() {
 
               <div className={styles.lowerRow}>
                 <SideTools />
-                <CanvasWorkspace />
+                <CanvasWorkspace cursorColor={cursorColor} />
               </div>
             </>
           )}
         </div>
       </section>
 
-      {state.isFullscreen && createPortal(
-        <section className={styles.fullscreen} aria-label="Fullscreen canvas workspace">
-          <CanvasWorkspace fullscreen />
-          <TopTools floating hidden={state.toolingCollapsed} />
+      {isFullscreen && createPortal(
+        <section className={styles.fullscreen} style={cursorStyle} aria-label="Fullscreen canvas workspace">
+          <CanvasWorkspace cursorColor={cursorColor} fullscreen />
+          <TopTools floating hidden={toolingCollapsed} />
           <SideTools floating />
         </section>,
         document.body
       )}
     </>
-  );
-}
-
-export default function CanvasGui() {
-  return (
-    <EditorStateProvider>
-      <CanvasGuiContent />
-    </EditorStateProvider>
   );
 }

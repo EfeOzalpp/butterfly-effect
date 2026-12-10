@@ -1,7 +1,9 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
-import { ListboxShell } from "../../../../app/ui/ListboxShell";
-import { useEditorState, type PresetValue } from "../../state/editor-state-context";
+import { useShallow } from "zustand/react/shallow";
+
+import { ListboxShell } from "../../../../app-core/ui-generics/ListboxShell";
+import { useEditorStateStore, type PresetValue } from "../../state/editorStateStore";
 import styles from "./presets.module.css";
 import shared from "../top-tools.module.css";
 
@@ -14,11 +16,13 @@ export default function Presets() {
   const listboxId = useId();
   const pickerRef = useRef<HTMLDivElement>(null);
   const listboxRef = useRef<HTMLDivElement>(null);
-  const { state, dispatch } = useEditorState();
+  const { selectedPreset, setPreset } = useEditorStateStore(
+    useShallow((s) => ({ selectedPreset: s.selectedPreset, setPreset: s.setPreset }))
+  );
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(1);
 
-  const selectedIndex = PRESETS.findIndex((preset) => preset.value === state.selectedPreset);
+  const selectedIndex = PRESETS.findIndex((preset) => preset.value === selectedPreset);
   const selectedLabel = PRESETS[selectedIndex]?.label ?? "Select biome";
 
   useEffect(() => {
@@ -45,7 +49,7 @@ export default function Presets() {
 
   const choosePreset = (index: number) => {
     const preset = PRESETS[index];
-    dispatch({ type: "set-preset", preset: preset.value });
+    setPreset(preset.value);
     setActiveIndex(index);
     setOpen(false);
   };
@@ -93,7 +97,7 @@ export default function Presets() {
         onListboxKeyDown={handleKeyDown}
       >
         {PRESETS.map((preset, index) => {
-          const selected = preset.value === state.selectedPreset;
+          const selected = preset.value === selectedPreset;
           const active = index === activeIndex;
           return (
             <div

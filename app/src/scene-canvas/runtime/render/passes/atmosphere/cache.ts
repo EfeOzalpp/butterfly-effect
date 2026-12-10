@@ -43,12 +43,7 @@ export function createFogLayerCache() {
 
     if (key !== cacheKey) {
       clearOffscreenEntry(entry);
-      const fakeP = {
-        drawingContext: entry.ctx,
-        width: entry.bounds.w,
-        height: entry.bounds.h,
-      } as unknown as PLike;
-      drawFogLayer(fakeP, fog);
+      drawFogLayer(entry.p, fog);
       cacheKey = key;
     }
 

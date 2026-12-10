@@ -1,5 +1,6 @@
 import { getCanvasMeta, setCanvasMeta } from "../../p/canvasMeta";
 import { makeP, type PLike } from "../../p/makeP";
+import { roundedKey } from "../../../shared/math";
 
 export interface OffscreenBounds {
   x: number;
@@ -34,10 +35,6 @@ function safeDpr(dpr: number) {
   return Number.isFinite(dpr) && dpr > 0 ? dpr : 1;
 }
 
-function rounded(value: number, precision = 10) {
-  return String(Math.round(value * precision) / precision);
-}
-
 export function canvasDpr(p: PLike) {
   return getCanvasMeta(p.canvas).dpr ?? 1;
 }
@@ -46,9 +43,9 @@ function renderTargetKey(p: PLike, dpr: number) {
   return [
     String(p.canvas.width),
     String(p.canvas.height),
-    rounded(p.width),
-    rounded(p.height),
-    rounded(dpr, 100),
+    roundedKey(p.width),
+    roundedKey(p.height),
+    roundedKey(dpr, 100),
   ].join("|");
 }
 

@@ -175,6 +175,12 @@ const POWER_BASE_PALETTE: PowerPalette = {
   bladeLine: { r: 210, g: 120, b: 212 },
 };
 
+// Desert preset: base palette with sand instead of grass (day; see *_DESERT_DARK_PALETTE for night).
+const POWER_DESERT_PALETTE: PowerPalette = {
+  ...POWER_BASE_PALETTE,
+  grass: { r: 206, g: 176, b: 120 },
+};
+
 const POWER_DARK_PALETTE: PowerPalette = {
   grass: { r: 35, g: 77, b: 156 },
   mast: { r: 136, g: 148, b: 187 },
@@ -182,6 +188,12 @@ const POWER_DARK_PALETTE: PowerPalette = {
   hub: { r: 101, g: 119, b: 144 },
   blade: { r: 136, g: 148, b: 187 },
   bladeLine: { r: 115, g: 76, b: 142 },
+};
+
+// Desert preset at night: dark palette with moonlit sand instead of grass.
+const POWER_DESERT_DARK_PALETTE: PowerPalette = {
+  ...POWER_DARK_PALETTE,
+  grass: { r: 118, g: 104, b: 86 },
 };
 
 // Helpers.
@@ -262,7 +274,7 @@ function factoryLayoutFromKey(key: ShapeSeed): { chimneyOnLeft: boolean; roofRis
 function pickBodyTintVariantFromKey(key: ShapeSeed, gradientRGB: RGB | undefined, ex: number, ct: number, pal: PowerPalette): RGB {
   const seed = hash32(`power-body|${String(key)}`);
   const r = rand01(seed);
-  const variants = pal === POWER_DARK_PALETTE
+  const variants = pal === POWER_DARK_PALETTE || pal === POWER_DESERT_DARK_PALETTE
     ? [
         { r: 92, g: 108, b: 126 },
         { r: 102, g: 116, b: 132 },
@@ -296,7 +308,9 @@ export function drawPower(
   const pass = shapePass(opts);
 
   const darkMode = style.darkMode === true;
-  const pal = style.palette ?? (darkMode ? POWER_DARK_PALETTE : POWER_BASE_PALETTE);
+  const pal = style.palette ?? (darkMode ? (style.preset === "desert" ? POWER_DESERT_DARK_PALETTE : POWER_DARK_PALETTE)
+    : style.preset === "desert" ? POWER_DESERT_PALETTE
+    : POWER_BASE_PALETTE);
   const cell = projection.cell;
   const cellW = projection.cellW ?? cell;
   const cellH = projection.cellH ?? cell;

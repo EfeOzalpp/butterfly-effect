@@ -5,6 +5,7 @@ import {
 import type { SceneLookupKey } from "../../../../scene-rules/lookup";
 import type { PLike } from "../../../p/makeP";
 import { clamp01 } from "../../../../shared/math";
+import { hash01 } from "../../../../shared/hash32";
 import { mix } from "../shared/color";
 
 interface StarParticle {
@@ -13,11 +14,6 @@ interface StarParticle {
   r: number;
   hz: number;
   phase: number;
-}
-
-function hash01(seed: number) {
-  const x = Math.sin(seed * 127.1) * 43758.5453123;
-  return x - Math.floor(x);
 }
 
 function gcd(a: number, b: number): number {

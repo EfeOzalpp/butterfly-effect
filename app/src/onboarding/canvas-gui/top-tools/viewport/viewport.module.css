@@ -1,10 +1,24 @@
 .group {
-  --viewport-item-gap: var(--space-lg-2x);
+  /* the space on each side of an item: to the group's edge, and to the separator
+     between items, so every item has the same room around it */
+  --viewport-item-space: var(--space-md);
 
   align-items: stretch;
   justify-content: center;
-  gap: var(--viewport-item-gap);
-  padding-inline: var(--space-md);
+  gap: calc(var(--viewport-item-space) * 2);
+  padding-inline: var(--viewport-item-space);
+}
+
+/* fullscreen toolbar: its groups' edges are the island padding (--container-md, 0.4rem),
+   so the separators get the same space. Keep in step with --container-md. */
+.floating {
+  --viewport-item-space: 0.4rem;
+}
+
+@media (max-width: 768px) {
+  .floating {
+    --viewport-item-space: 0.6rem;
+  }
 }
 
 .item {
@@ -16,10 +30,14 @@
   gap: var(--space-sm);
 }
 
+.crop {
+  width: var(--tap-target-sm);
+}
+
 .item + .item::before {
   position: absolute;
   inset-block: 25%;
-  left: calc(var(--viewport-item-gap) / -2);
+  left: calc(var(--viewport-item-space) * -1);
   width: 1px;
   background: var(--ui-border);
   pointer-events: none;

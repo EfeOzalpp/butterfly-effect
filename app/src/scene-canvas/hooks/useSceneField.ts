@@ -19,13 +19,22 @@ import { fieldAppearSignature } from "./sceneFieldSignature";
 import type { useCanvasEngine } from "./useCanvasEngine";
 import { getCanvasLogicalSize, useCanvasLogicalSizeTick } from "./useCanvasLogicalSize";
 
-import type { SceneLookupKey, SceneState } from "../scene-rules/lookup";
+import type { SceneLookupKey, ScenePreset, SceneState } from "../scene-rules/lookup";
 
-import { resolvePaddingPolicyVariants, resolvePaddingSpec } from "../scene-rules/canvas-padding";
+import {
+  applyPaddingGridOverride,
+  resolvePaddingPolicyVariants,
+  resolvePaddingSpec,
+  type PaddingGridOverride,
+} from "../scene-rules/canvas-padding";
 import type { ScenePlacementRules } from "../scene-rules/placement-rules";
+import type { BackgroundSpec } from "../scene-rules/backgrounds";
+import type { AmbientParticlesSceneSpec } from "../scene-rules/ambient-particles";
+import type { FogSceneSpec } from "../scene-rules/fog";
+import type { FoliageSceneSpec } from "../scene-rules/foliage";
 
 import { getViewportSize, type DeviceCountScale, type DeviceType } from "../shared/responsiveness";
-import { usePreferences } from "../../app/state/preferences-context";
+import { usePreferences } from "../../app-core/state/context/preferences-context";
 import type { Place } from "../grid-layout/occupancy";
 
 type Engine = ReturnType<typeof useCanvasEngine>;
@@ -35,20 +44,55 @@ export interface SceneFieldViewportOverride {
   ruleWidthPx: number;
 }
 
+export interface SceneFieldOptions {
+  liveAvg?: number;
+  /** Grid cells kept free of shapes (e.g. under questionnaire UI). */
+  reservedFootprints?: Place[];
+  /** Changes force a recompose (viewport resize, orientation change). */
+  viewportKey?: number | string;
+  spotlightIndex?: number;
+  fog?: boolean;
+  shapeLightSource?: EngineShapeLightSource | null;
+  initialFieldDelayMs?: number;
+  initialComposeDelayMs?: number;
+  /** Compose rules for a simulated device/width instead of the real viewport. */
+  viewportOverride?: SceneFieldViewportOverride;
+  /** Replaces the scene's row count / horizon position from its padding lookup. */
+  gridOverride?: PaddingGridOverride;
+  /** Background preset, for scenes that offer one (onboarding). */
+  preset?: ScenePreset;
+  /** Replaces the scene's placement lookup (the editor's saved notation). Keep it referentially stable. */
+  placementsOverride?: ScenePlacementRules | null;
+  /** Replaces the scene's resolved background (the editor's saved notation). Keep it referentially stable. */
+  backgroundOverride?: BackgroundSpec | null;
+  /** Replace the scene's resolved ambient particles / fog / foliage. Keep them referentially stable. */
+  ambientParticlesOverride?: AmbientParticlesSceneSpec | null;
+  fogOverride?: FogSceneSpec | null;
+  foliageOverride?: FoliageSceneSpec | null;
+  /** Night/day for this canvas instead of the app theme (shapes, lighting, fog, foliage, background). */
+  darkModeOverride?: boolean;
+}
 
-export function useSceneField(
-  engine: Engine,
-  hostId: HostId,
-  liveAvg: number | undefined,
-  reservedFootprints: Place[] | undefined,
-  viewportKey?: number | string,
-  spotlightIndex?: number,
-  fog?: boolean,
-  shapeLightSource?: EngineShapeLightSource | null,
-  initialFieldDelayMs = 0,
-  initialComposeDelayMs = 0,
-  viewportOverride?: SceneFieldViewportOverride
-) {
+export function useSceneField(engine: Engine, hostId: HostId, options: SceneFieldOptions = {}) {
+  const {
+    liveAvg,
+    reservedFootprints,
+    viewportKey,
+    spotlightIndex,
+    fog,
+    shapeLightSource,
+    initialFieldDelayMs = 0,
+    initialComposeDelayMs = 0,
+    viewportOverride,
+    gridOverride,
+    preset,
+    placementsOverride,
+    backgroundOverride,
+    ambientParticlesOverride,
+    fogOverride,
+    foliageOverride,
+    darkModeOverride,
+  } = options;
   const fieldDelayStateRef = useRef<{ generation: number; untilMs: number } | null>(null);
   const fieldApplyStateRef = useRef<{
     appearSignature: string;
@@ -57,10 +101,14 @@ export function useSceneField(
   const { ready, controls, readyTick } = engine;
 
   const hostDef = HOST_DEFS[hostId];
-  const { darkMode } = usePreferences();
+  const { darkMode: appDarkMode } = usePreferences();
+  const darkMode = darkModeOverride ?? appDarkMode;
   const canvasResizeTick = useCanvasLogicalSizeTick(engine);
   const ruleDeviceOverride = viewportOverride?.ruleDevice;
   const ruleWidthOverride = viewportOverride?.ruleWidthPx;
+  // Primitives so the effect re-runs on value changes, not on a new object each render.
+  const rowsOverride = gridOverride?.rows;
+  const horizonPosOverride = gridOverride?.horizonPos;
 
   const ruleset = hostDef.scene.ruleset;
   const sceneLookupKey: SceneLookupKey = hostDef.scene.lookupKey;
@@ -118,7 +166,7 @@ export function useSceneField(
         ruleWidthPx: args.ruleWidthPx,
         ruleDevice: ruleDeviceOverride,
         canvas: args.canvas,
-      });
+      }, { lane: hostId });
 
       if (cancelled) return;
 
@@ -139,10 +187,15 @@ export function useSceneField(
     const engineControls = controls.current;
     if (!engineControls) return;
 
-    const sceneState: SceneState = { lookupKey: sceneLookupKey };
+    const sceneState: SceneState = { lookupKey: sceneLookupKey, preset };
     const profile = ruleset.getProfile(sceneState, { darkMode });
-    const placements = resolveRuntimePlacements(profile.placements, spotlightIndex);
-    const padding = resolvePaddingPolicyVariants(profile.padding, spotlightIndex);
+    const placements = resolveRuntimePlacements(placementsOverride ?? profile.placements, spotlightIndex);
+    // Overriding the policy (not just the resolved spec) keeps the runtime grid
+    // and the compose step, which resolves its own spec, on the same rows.
+    const padding = applyPaddingGridOverride(
+      resolvePaddingPolicyVariants(profile.padding, spotlightIndex),
+      { rows: rowsOverride, horizonPos: horizonPosOverride },
+    );
 
     const canvas = engineControls.canvas;
     const { w, h } = getCanvasLogicalSize(canvas);
@@ -161,13 +214,18 @@ export function useSceneField(
     engineControls.setSceneProfile({
       lookupKey: sceneLookupKey,
       paddingSpec: spec,
-      background: profile.background,
-      ambientParticles: profile.ambientParticles,
-      fog: profile.fog,
-      foliage: profile.foliage,
+      background: backgroundOverride ?? profile.background,
+      ambientParticles: ambientParticlesOverride ?? profile.ambientParticles,
+      fog: fogOverride ?? profile.fog,
+      foliage: foliageOverride ?? profile.foliage,
       renderCache: profile.renderCache,
     });
-    engineControls.setFieldStyle({ darkMode, fog, shapeLightSource: resolvedShapeLightSource });
+    engineControls.setFieldStyle({
+      darkMode,
+      preset: preset ?? null,
+      fog,
+      shapeLightSource: resolvedShapeLightSource,
+    });
 
     const fieldArgs = {
       padding,
@@ -196,7 +254,7 @@ export function useSceneField(
           ruleWidthPx: fieldArgs.ruleWidthPx,
           ruleDevice: ruleDeviceOverride,
           canvas: fieldArgs.canvas,
-        }).then((placed) => {
+        }, { lane: hostId }).then((placed) => {
           if (cancelled) return;
           const remainingMs = Math.max(
             0,
@@ -259,5 +317,13 @@ export function useSceneField(
     initialComposeDelayMs,
     ruleDeviceOverride,
     ruleWidthOverride,
+    rowsOverride,
+    horizonPosOverride,
+    preset,
+    placementsOverride,
+    backgroundOverride,
+    ambientParticlesOverride,
+    fogOverride,
+    foliageOverride,
   ]);
 }

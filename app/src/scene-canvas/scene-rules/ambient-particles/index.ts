@@ -1,11 +1,13 @@
 import { SPOTLIGHT_SLIDES, type SpotlightSlide } from "../spotlight/slides";
 import type { SceneLookupKey } from "../lookup";
 import type { AmbientParticlesSceneSpec } from "./types";
+import { ONBOARDING_AMBIENT_PARTICLES } from "./onboarding";
 
 export type {
   AmbientParticleLayerSpec,
   AmbientParticlesSceneSpec,
 } from "./types";
+export { ONBOARDING_AMBIENT_PARTICLES, type OnboardingAmbientParticles } from "./onboarding";
 
 type AmbientParticlesByMode = Record<SceneLookupKey, AmbientParticlesSceneSpec | null>;
 
@@ -136,6 +138,7 @@ export const AMBIENT_PARTICLES: AmbientParticlesByMode = {
   questionnaire: START_AMBIENT_PARTICLES,
   city: CITY_AMBIENT_PARTICLES,
   spotlight: SPOTLIGHT_AMBIENT_PARTICLES,
+  onboarding: ONBOARDING_AMBIENT_PARTICLES.light,
 } as const;
 
 export const AMBIENT_PARTICLES_DARK: AmbientParticlesByMode = {
@@ -143,4 +146,5 @@ export const AMBIENT_PARTICLES_DARK: AmbientParticlesByMode = {
   questionnaire: START_DARK_AMBIENT_PARTICLES,
   city: CITY_DARK_AMBIENT_PARTICLES,
   spotlight: SPOTLIGHT_DARK_AMBIENT_PARTICLES,
+  onboarding: ONBOARDING_AMBIENT_PARTICLES.dark,
 } as const;

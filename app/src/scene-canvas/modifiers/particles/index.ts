@@ -1,9 +1,9 @@
 // Public particle modifier surface: emitters plus particle-specific perspective helpers.
-export { stepAndDrawParticles } from "./particle-1";
-export type { ParticleEmitterOpts, ParticleMode } from "./particle-1";
+export { stepAndDrawParticles } from "./particleEmitter";
+export type { ParticleEmitterOpts, ParticleMode } from "./particleEmitter";
 
-export { stepAndDrawPuffs } from "./particle-2";
-export type { PuffDir, PuffEmitterOpts } from "./particle-2";
+export { stepAndDrawPuffs } from "./puffEmitter";
+export type { PuffDir, PuffEmitterOpts } from "./puffEmitter";
 export { createParticleStore } from "./store";
 export type { ParticleStore } from "./store";
 

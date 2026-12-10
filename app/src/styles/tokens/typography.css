@@ -3,6 +3,8 @@
 :root {
   --font-body: "Roboto", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-title: "Libre Baskerville", Georgia, serif;
+  /* code/notation text: fixed-width so columns and brackets line up */
+  --font-mono: "Cascadia Code", Consolas, "SF Mono", Menlo, "Roboto Mono", monospace;
   --font-ui-weight: 450;
   --fw-bold: 500;
 
@@ -35,6 +37,6 @@
     /* moved here for font size on larger devices */
     --type-small-size: 0.94rem;
     --type-label-size: 0.98rem;
-    --type-h1-size: clamp(2.4rem, 1.6rem + 2.8vw, 7.2rem);
+    --type-h1-size: clamp(2.4rem, 2rem + 2.4vw, 6.4rem);
   }
 }

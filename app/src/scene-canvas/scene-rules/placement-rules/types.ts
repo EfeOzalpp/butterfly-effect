@@ -6,10 +6,20 @@ import type { RuntimePreset } from "../runtimePreset";
 
 export type DeviceCount = Partial<Record<DeviceType, number>>;
 
+/** an exact spot inside a zone: [x, y], 0 – 1 from the zone's top left to its bottom right */
+export type ZoneSpot = readonly [x: number, y: number];
+export type DeviceSpots = Partial<Record<DeviceType, readonly ZoneSpot[]>>;
+
 export interface PlacementZone {
   verticalK: [top: number, bottom: number];
   horizontalK?: [left: number, right: number];
-  count: DeviceCount;
+  /** how many the placer packs into the zone where it sees fit */
+  count?: DeviceCount;
+  /**
+   * exact spots instead of a count: one item per spot, on the tile at that spot
+   * (scene-logic/zoneSpots.ts). Quota doesn't apply to them.
+   */
+  spots?: DeviceSpots;
 }
 
 export interface QuotaAnchor {

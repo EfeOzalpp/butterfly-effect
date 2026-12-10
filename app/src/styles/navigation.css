@@ -1,7 +1,7 @@
 /* Navigation shell, logo, left panel, mode toggle, city, bottom */
 
 :root {
-  --logo-wrap-w: 2.6rem;
+  --logo-wrap-w: 3.2rem;
   --logo-wrap-h: 2.6rem;
   --logo-w: 3.2rem;
   --logo-h: 3.2rem;
@@ -18,7 +18,7 @@
 .navigation > .left, .navigation > .right, .navigation > .graph-picker { display: flex; }
 
 .navigation > .left { align-items: center; width: var(--logo-wrap-w); height: var(--logo-wrap-h); z-index: 15; }
-.navigation > .right { align-items: center; gap: var(--space-sm); height: 44px; }
+.navigation > .right { align-items: center; gap: var(--space-md); height: 44px; }
 .navigation > .right > * { flex-shrink: 0; }
 
 /* Left logo area */
@@ -28,7 +28,9 @@
 
 .logo-text { display: inline-flex; align-items: center; justify-content: center; min-width: var(--logo-w); min-height: var(--logo-h); color: var(--ui-text); font-family: var(--font-title); font-size: clamp(1.45rem, 2vw, 1.85rem); font-weight: 700; line-height: 1; letter-spacing: -0.06em; text-transform: lowercase; }
 
-.visual-editor-button { margin-left: var(--space-sm); }
+.visual-editor-button { margin-left: -0.05rem; }
+/* Compound selectors so these beat .svg-lg on specificity, not load order. */
+.svg-lg.system-color, .svg-lg.back-nav-button { width: var(--tap-target-sm); height: var(--tap-target-sm); }
 .system-color.is-dark { opacity: 0.95; }
 .system-color .ui-icon path {
   stroke: var(--ui-icon-fill);
@@ -41,7 +43,7 @@
 
 .mode-toggle-switch { display: flex; align-items: stretch; height: var(--nav-control-h); }
 
-.mode-toggle-label { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: 0 0.9rem; text-align: center; color: var(--ui-text); font-size: var(--type-h4-size); line-height: var(--type-tight-line); font-family: var(--font-title); font-optical-sizing: auto; font-variation-settings: "wdth" 112.5, "GRAD" 0; background: var(--inactive-accent-color); border-radius: var(--btn-radius); border: none; transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease; }
+.mode-toggle-label { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-sm); padding: 0 0.9rem; text-align: center; color: var(--ui-text); font-size: var(--type-h4-size); line-height: var(--type-tight-line); font-family: var(--font-body); font-weight: var(--fw-bold); background: var(--inactive-accent-color); border-radius: var(--btn-radius); border: none; transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease; }
 .mode-toggle-label:first-child { border-radius: var(--btn-radius) calc(var(--btn-radius) * 0.3) calc(var(--btn-radius) * 0.3) var(--btn-radius); }
 .mode-toggle-label:last-child { border-radius: calc(var(--btn-radius) * 0.3) var(--btn-radius) var(--btn-radius) calc(var(--btn-radius) * 0.3); }
 .mode-toggle-label.active { background: var(--active-accent-color); }
@@ -52,7 +54,7 @@
 .mode-toggle-check { display: flex; align-items: center; flex-shrink: 0; }
 
 /* City overlay/button - display/color/background/cursor now come from
-   .btn-secondary in styles/ui/button.css (city-button was migrated to the
+   .btn-secondary in styles/ui-generics/button.css (city-button was migrated to the
    shared Button component); this is only the hover-bounce flourish that's
    genuinely unique to it. */
 .city-button { transition: transform 220ms cubic-bezier(.2,.8,.2,1); }
@@ -67,7 +69,10 @@
    203) so neither's relationship to the city overlay changes; left/center
    are the ones bumped above it. */
 .nav-bottom.bottom-center { left: 50%; transform: translateX(-50%); z-index: 206; }
-.nav-bottom.bottom-left { z-index: 207; }
+.nav-bottom.bottom-left { z-index: 207; --graph-tools-gap: var(--space-sm-1-5x); }
+/* Space between the Logs and Widgets buttons. When the logs panel is open,
+   nav-bottom.tsx adds the panel's extra width on top of this via inline style. */
+.graph-tools-widgets-slot { margin-left: var(--graph-tools-gap); }
 .nav-bottom.bottom-right { right: 1.8rem; z-index: 205; justify-content: flex-end; }
 .nav-bottom.bottom-right.is-behind-city-canvas { z-index: 202; pointer-events: none; }
 .nav-bottom.bottom-mobile-right { left: 50%; gap: var(--space-md); transform: translateX(-50%); z-index: 201; }
@@ -93,7 +98,7 @@
   color: var(--hint-text);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 8px 24px var(--ui-hint-drop-shadow);
   opacity: 0;
   pointer-events: none;
   transform: translateY(-50%) translateX(8px) scale(0.98);
@@ -129,7 +134,8 @@
 
 /* 768 and above */
 @media (min-width: 768px) {
-  
+  .visual-editor-button { margin-left: -0.125rem; }
+
   .navigation { padding: 1rem 1.6rem; }
 
   :root { --nav-control-h: 48px; }

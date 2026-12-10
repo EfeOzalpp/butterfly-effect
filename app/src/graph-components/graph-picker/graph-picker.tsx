@@ -1,7 +1,7 @@
 // src/graph-components/graph-picker/graph-picker.tsx
 import React, { useMemo, useRef, useState, useEffect, useCallback } from "react";
 import styles from "./graph-picker.module.css";
-import { ListboxShell } from "../../app/ui/ListboxShell";
+import { ListboxShell } from "../../app-core/ui-generics/ListboxShell";
 
 import {
   useGraphPickerData,
@@ -177,8 +177,6 @@ export default function GraphPicker({
         const active = idx === safeActiveIndex;
         const isBack = opt.id === GO_BACK;
         const isChooser = opt.id === CHOOSE_STUDENT || opt.id === CHOOSE_STAFF;
-        const isStudentChooser = opt.id === CHOOSE_STUDENT;
-        const isStaffChooser = opt.id === CHOOSE_STAFF;
         const showCount = !(isBack || isChooser);
         const n = counts[opt.id] ?? 0;
         const isPersonal = yourIdsSet.has(opt.id);
@@ -190,7 +188,7 @@ export default function GraphPicker({
             key={opt.id}
             role="option"
             aria-selected={value === opt.id}
-            className={`option${active ? " is-active" : ""}${value === opt.id ? " is-selected" : ""}${isStudentChooser ? ` ${styles.optionStudentChooser}` : ""}${isStaffChooser ? ` ${styles.optionStaffChooser}` : ""}${isBack ? ` ${styles.optionBack}` : ""}`}
+            className={`option${active ? " is-active" : ""}${value === opt.id ? " is-selected" : ""}${isBack ? ` ${styles.optionBack}` : ""}`}
             onMouseEnter={() => { setActiveIndex(idx); }}
             onMouseDown={(e) => { e.preventDefault(); }}
             onClick={() => { chooseIndex(idx); }}

@@ -1,6 +1,7 @@
 .header {
-  border-bottom: 1px solid var(--ui-border);
-  padding: var(--container-md);
+  /* Same top/bottom as the logs panel header (.logsHeader). Less at the sides: the edges
+     are icon buttons, whose boxes already leave room around the glyph. */
+  padding: 0.8rem 0.6rem 0.4rem;
 }
 
 .sectionTitle {
@@ -23,7 +24,6 @@
   display: flex;
   gap: var(--space-sm);
   overflow-x: auto;
-  border-top: 1px solid var(--ui-border);
   padding: var(--multi-buttons-mobile);
   background: var(--ui-bg-surface);
   scrollbar-color: var(--scroll-bar) transparent;
@@ -39,11 +39,18 @@
 .closeFooter {
   display: flex;
   align-items: center;
+  gap: var(--space-md);
   flex-shrink: 0;
-  border-top: 1px solid var(--ui-border);
-  padding: var(--container-sm);
+  /* Same box as the logs panel's close/pagination row (.logsPagination). */
+  min-height: var(--tap-target-sm);
+  padding: var(--container-md);
   background: var(--ui-bg-surface);
 }
+
+/* Tabs centred in the space after the close button; the row already provides
+   the padding. min-width: 0 lets the strip scroll instead of overflowing if it
+   ever outgrows the row. */
+.closeFooter .tabStrip { min-width: 0; margin-inline: auto; padding: 0; background: none; }
 
 @media (min-width: 1024px) {
   .tabStrip { padding: var(--multi-buttons); }

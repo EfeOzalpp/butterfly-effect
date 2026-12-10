@@ -20,24 +20,24 @@ export function validateSceneProfile(id: string, mode: SceneLookupKey, profile: 
   invariant(!!profile.renderCache, `[${id}] missing "renderCache" on SceneProfile`);
   invariant(typeof mode === "string", `[${id}] invalid mode`);
 
-  if (profile.background.runtimePreset?.selector === "spotlightIndex" && id !== "spotlight") {
+  if (profile.background.runtimePreset?.selector === "spotlightIndex" && mode !== "spotlight") {
     warnOnce(
       `${id}:${mode}:background-runtime-preset`,
-      `[${id}] background runtimePreset is driven by the Spotlight signal. Move this background sequence to the spotlight ruleset or wire an explicit signal contract before using it here.`
+      `[${id}] background runtimePreset is driven by the Spotlight signal. Move this background sequence to the spotlight scene or wire an explicit signal contract before using it here.`
     );
   }
 
-  if (profile.placements.runtimePreset?.selector === "spotlightIndex" && id !== "spotlight") {
+  if (profile.placements.runtimePreset?.selector === "spotlightIndex" && mode !== "spotlight") {
     warnOnce(
       `${id}:${mode}:placement-runtime-preset`,
-      `[${id}] placement runtimePreset is driven by the Spotlight signal. Move this placement sequence to the spotlight ruleset or wire an explicit signal contract before using it here.`
+      `[${id}] placement runtimePreset is driven by the Spotlight signal. Move this placement sequence to the spotlight scene or wire an explicit signal contract before using it here.`
     );
   }
 
-  if (profile.padding.runtimePreset?.selector === "spotlightIndex" && id !== "spotlight") {
+  if (profile.padding.runtimePreset?.selector === "spotlightIndex" && mode !== "spotlight") {
     warnOnce(
       `${id}:${mode}:padding-runtime-preset`,
-      `[${id}] padding runtimePreset is driven by the Spotlight signal. Move this padding sequence to the spotlight ruleset or wire an explicit signal contract before using it here.`
+      `[${id}] padding runtimePreset is driven by the Spotlight signal. Move this padding sequence to the spotlight scene or wire an explicit signal contract before using it here.`
     );
   }
 }

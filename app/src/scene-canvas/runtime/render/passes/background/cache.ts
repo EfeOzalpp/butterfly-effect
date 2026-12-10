@@ -42,19 +42,9 @@ export function createBgCache() {
     ].join("|");
 
     if (key !== cacheKey || override !== lastOverride) {
-      const offCtx = entry.ctx;
       clearOffscreenEntry(entry);
-      const fakeP = {
-        drawingContext: offCtx,
-        width: entry.bounds.w,
-        height: entry.bounds.h,
-        millis: () => 0,
-        background: (color: string) => {
-          offCtx.fillStyle = color;
-          offCtx.fillRect(0, 0, entry.bounds.w, entry.bounds.h);
-        },
-      } as unknown as PLike;
-      drawBackground(fakeP, sceneLookup, override, 1, liveAvg, true, anchors);
+      // Time is pinned so the cached image doesn't depend on when it was rebuilt.
+      drawBackground(entry.p, { sceneLookup, override, liveAvg, timeSec: 0, skipStars: true, anchors });
       cacheKey = key;
       lastOverride = override;
     }

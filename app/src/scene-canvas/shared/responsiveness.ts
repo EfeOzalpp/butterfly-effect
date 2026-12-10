@@ -77,11 +77,30 @@ export function getLandscapeCountScale(
   return scaleByDevice?.[device] ?? 1;
 }
 
+/**
+ * Layout viewport (window.innerWidth/innerHeight). Stable while pinch-zooming,
+ * so use it for device classification and rule widths.
+ */
 export function getViewportSize(): { w: number; h: number } {
   // Avoid crashing in SSR / tests
   if (typeof window === "undefined") return { w: 1024, h: 768 };
   return {
     w: normalizeViewportUnits(window.innerWidth),
     h: normalizeViewportUnits(window.innerHeight),
+  };
+}
+
+/**
+ * Visible area (window.visualViewport, falling back to the layout viewport).
+ * Tracks mobile browser chrome and on-screen keyboards, so use it for sizing
+ * canvases to what the user can actually see.
+ */
+export function getVisualViewportSize(): { w: number; h: number } {
+  if (typeof window === "undefined") return { w: 1024, h: 768 };
+  const vv = window.visualViewport;
+  if (vv?.width && vv.height) return { w: Math.round(vv.width), h: Math.round(vv.height) };
+  return {
+    w: Math.round(window.innerWidth || document.documentElement.clientWidth || 0),
+    h: Math.round(window.innerHeight || document.documentElement.clientHeight || 0),
   };
 }

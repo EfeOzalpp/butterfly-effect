@@ -1,5 +1,5 @@
 import type { DeviceType } from "../../../../scene-canvas/shared/responsiveness";
-import type { DeviceKey } from "../../state/editor-state-context";
+import type { DeviceKey } from "../../state/editorStateStore";
 
 interface SimulatedViewport {
   ruleDevice: DeviceType;

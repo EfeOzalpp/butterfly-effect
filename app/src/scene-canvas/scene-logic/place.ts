@@ -10,6 +10,57 @@ import type { PoolItem, PlacedItem, FootRect } from "./types";
 import { buildFallbackCells } from "./candidates";
 import { cellForbiddenFromSpec, allowedSegmentsForRow, footprintAllowed, horizontalReferenceForFootprint } from "./constraints";
 import { scoreCandidateGeneric } from "./scoring";
+import type { PixelRect } from "../shared/geometry";
+import { spotToBaseTile, type BaseTile } from "./zoneSpots";
+
+type Occupancy = ReturnType<typeof createOccupancy>;
+
+interface ScoredCandidate {
+  r0: number;
+  c0: number;
+  score: number;
+}
+
+// Try candidates best-score first; the first one that still fits wins.
+function placeBestCandidate(occ: Occupancy, candidates: ScoredCandidate[], wCell: number, hCell: number) {
+  candidates.sort((a, b) => b.score - a.score);
+  for (const cand of candidates) {
+    const hit = occ.tryPlaceAt(cand.r0, cand.c0, wCell, hCell);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+// how far (in tiles) a spot may slide when its own tile is taken
+const SPOT_SLIDE_TILES = 4;
+
+/**
+ * Places a footprint with its base on `tile`. If that's taken (only after the grid changed:
+ * the editor never stores two spots on one tile), it slides to the nearest free base tile,
+ * same row first, then outward ring by ring.
+ */
+function placeNearBase(occ: Occupancy, tile: BaseTile, wCell: number, hCell: number, usedRows: number) {
+  const at = (row: number, col: number) =>
+    row >= hCell - 1 && row < usedRows ? occ.tryPlaceAt(row - hCell + 1, col, wCell, hCell) : null;
+
+  const exact = at(tile.row, tile.col);
+  if (exact) return exact;
+
+  for (let d = 1; d <= SPOT_SLIDE_TILES; d++) {
+    const ring: { dr: number; dc: number }[] = [];
+    for (let dr = -d; dr <= d; dr++) {
+      for (let dc = -d; dc <= d; dc++) {
+        if (Math.max(Math.abs(dr), Math.abs(dc)) === d) ring.push({ dr, dc });
+      }
+    }
+    ring.sort((a, b) => Math.abs(a.dr) - Math.abs(b.dr) || Math.abs(a.dc) - Math.abs(b.dc));
+    for (const { dr, dc } of ring) {
+      const hit = at(tile.row + dr, tile.col + dc);
+      if (hit) return hit;
+    }
+  }
+  return null;
+}
 
 function clampZoneCenterRowForFootprint(
   centerRow: number,
@@ -232,6 +283,30 @@ export function placePoolItems(opts: {
   const outPlaced: PlacedItem[] = [];
   let cursor = 0;
 
+  const gridPx = { cellW, cellH, ox, oy, ...metrics };
+
+  // Record a successful placement. Grid-placed items are centred on their
+  // footprint; center-placed items carry an explicit pixel rect instead.
+  function emit(item: PoolItem, footprint: FootRect, pixelFootprint?: PixelRect) {
+    const { x, y } = pixelFootprint
+      ? { x: pixelFootprint.x + pixelFootprint.w / 2, y: pixelFootprint.y + pixelFootprint.h / 2 }
+      : cellAnchorToPx2(gridPx, footprint, "center");
+
+    item.footprint = footprint;
+    item.x = x;
+    item.y = y;
+    if (pixelFootprint) item.pixelFootprint = pixelFootprint;
+
+    // Clouds float above the city, so they don't push ground shapes apart.
+    if (item.shape !== "clouds") placedFootprints.push(footprint);
+
+    outPlaced.push(
+      pixelFootprint
+        ? { id: item.id, x, y, shape: item.shape, footprint, pixelFootprint }
+        : { id: item.id, x, y, shape: item.shape, footprint }
+    );
+  }
+
   for (const item of pool) {
     const { shape, size } = item;
     const wCell = size.w;
@@ -247,24 +322,7 @@ export function placePoolItems(opts: {
       const rawC0 = Math.max(0, Math.round((refCols - wCell) * item.point.xK));
       const boundedC0 = Math.max(0, Math.min(refCols - wCell, rawC0));
       const rectHit = targetOcc.tryPlaceAt(boundedR0, boundedC0, wCell, hCell);
-
-      if (!rectHit) continue;
-
-      const { x, y } = cellAnchorToPx2(
-        { cellW, cellH, ox, oy, ...metrics },
-        rectHit,
-        "center"
-      );
-
-      item.footprint = rectHit;
-      item.x = x;
-      item.y = y;
-
-      if (shape !== "clouds") {
-        placedFootprints.push(rectHit);
-      }
-
-      outPlaced.push({ id: item.id, x, y, shape: item.shape, footprint: rectHit });
+      if (rectHit) emit(item, rectHit);
       continue;
     }
 
@@ -273,39 +331,31 @@ export function placePoolItems(opts: {
       const rectH = Math.max(1, hCell * cellH * item.center.scale);
       const rectX = canvas.w * item.center.xK - rectW / 2;
       const rectY = canvas.h * item.center.yK - rectH / 2;
-      const centerX = rectX + rectW / 2;
-      const centerY = rectY + rectH / 2;
       const rectHit: FootRect = {
         r0: Math.max(0, Math.round((usedRows - hCell) * item.center.yK)),
         c0: Math.max(0, Math.round((cols - wCell) * item.center.xK)),
         w: wCell,
         h: hCell,
       };
+      // Center placements always render; the grid footprint is reserved best-effort.
       const reservedHit = targetOcc.tryPlaceAt(rectHit.r0, rectHit.c0, rectHit.w, rectHit.h) ?? rectHit;
+      emit(item, reservedHit, { x: rectX, y: rectY, w: rectW, h: rectH });
+      continue;
+    }
 
-      item.footprint = reservedHit;
-      item.pixelFootprint = { x: rectX, y: rectY, w: rectW, h: rectH };
-      item.x = centerX;
-      item.y = centerY;
-
-      if (shape !== "clouds") {
-        placedFootprints.push(reservedHit);
-      }
-
-      outPlaced.push({
-        id: item.id,
-        x: centerX,
-        y: centerY,
-        shape: item.shape,
-        footprint: reservedHit,
-        pixelFootprint: item.pixelFootprint,
-      });
+    if (item.zoneSpot) {
+      const zone = typeof item.zoneIndex === "number" ? placements[shape]?.zones?.[item.zoneIndex] : undefined;
+      if (!zone) continue;
+      const spotGrid = { usedRows, colsAt: (r: number) => colsPerRow?.[r] ?? cols };
+      const tile = spotToBaseTile(zone, item.zoneSpot, spotGrid, { w: wCell, h: hCell });
+      const rectHit = placeNearBase(targetOcc, tile, wCell, hCell, usedRows);
+      if (rectHit) emit(item, rectHit);
       continue;
     }
 
     const placedForScore = shape === "clouds" ? emptyPlacedFootprints : placedFootprints;
 
-    const candidates: { r0: number; c0: number; score: number }[] = [];
+    const candidates: ScoredCandidate[] = [];
 
     if (item.communityZone) {
       const { minR0: bandMinR0, maxR0: bandMaxR0 } = communityBandRowBounds(
@@ -375,29 +425,8 @@ export function placePoolItems(opts: {
         }
       }
 
-      candidates.sort((a, b) => b.score - a.score);
-      let rectHit: FootRect | null = null;
-      for (const cand of candidates) {
-        const hit = targetOcc.tryPlaceAt(cand.r0, cand.c0, wCell, hCell);
-        if (hit) { rectHit = hit; break; }
-      }
-
-      if (!rectHit) continue;
-
-      const { x, y } = cellAnchorToPx2(
-        { cellW, cellH, ox, oy, ...metrics },
-        rectHit,
-        "center"
-      );
-
-      item.footprint = rectHit;
-      item.x = x;
-      item.y = y;
-
-      if (shape !== "clouds") {
-        placedFootprints.push(rectHit);
-      }
-      outPlaced.push({ id: item.id, x, y, shape: item.shape, footprint: rectHit });
+      const rectHit = placeBestCandidate(targetOcc, candidates, wCell, hCell);
+      if (rectHit) emit(item, rectHit);
       continue;
     }
 
@@ -410,13 +439,16 @@ export function placePoolItems(opts: {
     const leftK  = zone?.horizontalK?.[0] ?? 0;
     const rightK = zone?.horizontalK?.[1] ?? 1;
 
+    // Bounds are half-open ([top, bottom), [left, right)): a zone owns the rows/cols up to
+    // its far edge but not the edge itself, so zones that touch never share a row or column.
+    // The Math.max keeps a zone thinner than one row from ending up with no rows at all.
     const rMin = Math.max(0, Math.floor(usedRows * topK));
-    const rMax = Math.min(usedRows - hCell, Math.floor(usedRows * botK));
+    const rMax = Math.min(usedRows - hCell, Math.max(rMin, Math.floor(usedRows * botK) - 1));
 
     for (let r0 = rMin; r0 <= Math.min(rMax, rows - hCell); r0++) {
       const { refCols } = horizontalReferenceForFootprint(r0, hCell, cols, colsPerRow);
       const cMin = Math.max(0, Math.floor(refCols * leftK));
-      const cMax = Math.min(refCols - wCell, Math.floor(refCols * rightK));
+      const cMax = Math.min(refCols - wCell, Math.max(cMin, Math.floor(refCols * rightK) - 1));
 
       const segs = allowedSegmentsForRow(r0, wCell, hCell, rows, cols, itemForbidden, colsPerRow);
 
@@ -447,7 +479,7 @@ export function placePoolItems(opts: {
         if (r < rMin || r > rMax) continue;
         const { refCols: fbRefCols } = horizontalReferenceForFootprint(r, hCell, cols, colsPerRow);
         const fbCMin = Math.max(0, Math.floor(fbRefCols * leftK));
-        const fbCMax = Math.min(fbRefCols - wCell, Math.floor(fbRefCols * rightK));
+        const fbCMax = Math.min(fbRefCols - wCell, Math.max(fbCMin, Math.floor(fbRefCols * rightK) - 1));
         if (c < fbCMin || c > fbCMax) continue;
         if (!footprintAllowed(r, c, wCell, hCell, rows, cols, itemForbidden, colsPerRow)) continue;
         const hit = targetOcc.tryPlaceAt(r, c, wCell, hCell);
@@ -458,29 +490,10 @@ export function placePoolItems(opts: {
         }
       }
     } else {
-      candidates.sort((a, b) => b.score - a.score);
-      for (const cand of candidates) {
-        const hit = targetOcc.tryPlaceAt(cand.r0, cand.c0, wCell, hCell);
-        if (hit) { rectHit = hit; break; }
-      }
+      rectHit = placeBestCandidate(targetOcc, candidates, wCell, hCell);
     }
 
-    if (!rectHit) continue;
-
-    const { x, y } = cellAnchorToPx2(
-      { cellW, cellH, ox, oy, ...metrics },
-      rectHit,
-      "center"
-    );
-
-    item.footprint = rectHit;
-    item.x = x;
-    item.y = y;
-
-    if (shape !== "clouds") {
-      placedFootprints.push(rectHit);
-    }
-    outPlaced.push({ id: item.id, x, y, shape: item.shape, footprint: rectHit });
+    if (rectHit) emit(item, rectHit);
   }
 
   return { placed: outPlaced };

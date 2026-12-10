@@ -93,7 +93,7 @@ export default function RolePicker({
           onKeyDown={handleKeyDown("visitor")}
         >
           <SelectionIndicator selected={value === "visitor"} />
-          <p className={styles.roleOptionLabel}>Explorer...</p>
+          <p className={styles.roleOptionLabel}>Explorer</p>
           <span className={`${styles.roleIndicatorSpacer} svg-sm`} />
         </div>
 

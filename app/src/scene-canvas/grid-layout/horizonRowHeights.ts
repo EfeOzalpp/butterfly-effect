@@ -29,6 +29,19 @@ function perspectiveHeights(n: number, totalH: number, reversed: boolean): numbe
   return weights.map((wt: number) => (wt / totalW) * totalH);
 }
 
+/**
+ * How many rows sit above the horizon (the sky); the rest are ground. Rows split evenly,
+ * an odd extra row going to the taller side.
+ */
+export function horizonSkyRows(rows: number, horizonPos: number): number {
+  const n = Math.max(2, rows);
+  const halfRows = Math.floor(n / 2);
+  if (n % 2 === 0) return halfRows;
+  const hp = Math.max(0.05, Math.min(0.95, horizonPos));
+  // extra row to the taller side: the sky when the horizon is at or below the middle
+  return hp >= 0.5 ? halfRows + 1 : halfRows;
+}
+
 export function computeHorizonRowHeights(
   totalH: number,
   rows: number,
@@ -41,22 +54,8 @@ export function computeHorizonRowHeights(
   const topH = horizonY;
   const botH = totalH - horizonY;
 
-  const halfRows = Math.floor(n / 2);
-  const extra = n % 2;
-  let topRows: number, botRows: number;
-  if (extra === 0) {
-    topRows = halfRows;
-    botRows = halfRows;
-  } else {
-    // Extra row to the taller side
-    if (topH >= botH) {
-      topRows = halfRows + 1;
-      botRows = halfRows;
-    } else {
-      topRows = halfRows;
-      botRows = halfRows + 1;
-    }
-  }
+  const topRows = horizonSkyRows(n, horizonPos);
+  const botRows = n - topRows;
 
   // Compute the larger side freely first, then pin the smaller side's horizon row
   // to match - so the two rows flanking the horizon have the same height.

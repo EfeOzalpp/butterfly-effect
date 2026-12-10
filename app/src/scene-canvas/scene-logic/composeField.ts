@@ -5,25 +5,16 @@ import { resolvePaddingSpec } from "../scene-rules/canvas-padding";
 import type { CanvasPaddingSpec } from "../scene-rules/canvas-padding";
 import { makeCenteredSquareGrid, usedRowsFromSpec } from "../grid-layout/buildGrid";
 import type { GridMetrics } from "../grid-layout/gridMetrics";
-import { SHAPES } from "../scene-rules/shapeCatalog";
+import { SHAPES, type ShapeName } from "../scene-rules/shapeCatalog";
 import { footprintForShape } from "../scene-rules/shapeFootprints";
-import { stableItemId, interpolatePct } from "../scene-rules/placement-rules/index";
-import type { DeviceCount, PlacementZone, PointPlacement, ScenePlacementRules } from "../scene-rules/placement-rules/index";
+import { stableItemId, interpolatePct, resolveDeviceCount } from "../scene-rules/placement-rules/index";
+import type { PlacementZone, PointPlacement, ScenePlacementRules } from "../scene-rules/placement-rules/index";
 
 import type { ComposeOpts, ComposeResult, PoolItem, FootRect } from "./types";
 import { clamp01 } from "./math";
 import { placePoolItems } from "./place";
 
 const CENTER_PLACEMENT_KEY = -2000;
-
-function resolveDeviceCount(
-  count: DeviceCount | undefined,
-  device: DeviceType,
-  fallbackWhenMissing: number
-) {
-  if (!count) return fallbackWhenMissing;
-  return count[device] ?? 0;
-}
 
 function formatKeyNumber(value: number) {
   if (!Number.isFinite(value)) return "0";
@@ -45,7 +36,7 @@ function pointPlacementKey(shape: string, point: PointPlacement) {
   ].join("|");
 }
 
-function zonePlacementKey(shape: string, zone: PlacementZone) {
+function zonePlacementKey(shape: string, zone: Pick<PlacementZone, "verticalK" | "horizontalK">) {
   const horizontal = zone.horizontalK ?? [0, 1];
   return [
     "zone",
@@ -53,6 +44,19 @@ function zonePlacementKey(shape: string, zone: PlacementZone) {
     `v:${formatKeyNumber(zone.verticalK[0])}-${formatKeyNumber(zone.verticalK[1])}`,
     `h:${formatKeyNumber(horizontal[0])}-${formatKeyNumber(horizontal[1])}`,
   ].join("|");
+}
+
+/**
+ * The id of the item for spot `index` of `shape` in `zone`, as composeField gives it, so
+ * the editor can tell which spot a drawn shape is. Assumes no other zone of that shape has
+ * the same bounds (true for the editor's fixed zones).
+ */
+export function zoneSpotItemId(
+  shape: ShapeName,
+  zone: Pick<PlacementZone, "verticalK" | "horizontalK">,
+  index: number
+): string {
+  return stableItemId(shape, zonePlacementKey(shape, zone), index);
 }
 
 function hasExplicitShapePlacement(
@@ -201,6 +205,17 @@ function buildRulePool(opts: ComposeOpts, device: DeviceType, landscapeScale: nu
     });
 
     rule.zones?.forEach((zone, zoneIdx) => {
+      // exact spots: one item each, on its own tile; quota and landscape scale don't apply
+      const spots = zone.spots?.[device];
+      if (spots) {
+        if (spots.length === 0) return;
+        const zoneKey = occurrenceKey(zonePlacementKey(shape, zone), zoneKeyCounts);
+        spots.forEach((spot, i) => {
+          items.push({ id: stableItemId(shape, zoneKey, i), shape, zoneIndex: zoneIdx, zoneSpot: spot, size });
+        });
+        return;
+      }
+
       const baseCount = resolveDeviceCount(zone.count, device, 0);
       const count = Math.max(0, Math.round(baseCount * pct / 50 * landscapeScale));
       if (count <= 0) return;

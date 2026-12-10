@@ -134,7 +134,7 @@ const SEA_TUNING = {
     satOsc:   { amp: 0.08, speed: 0.16, phase: 0 },
   },
 
-  // Spill with particle-2 (narrow spawn band near surface + tall corridor)
+  // Spill with the puff emitter (narrow spawn band near surface + tall corridor)
   spill: {
     enable: true,
 
@@ -200,6 +200,9 @@ const SEA_COOL_PALETTE: SeaPalette = {
 
 const GRASS_BASE: RGB = { r: 150, g: 190, b: 150 };
 const GRASS_DARK: RGB = { r: 72, g: 102, b: 130 };
+// Desert preset: sand instead of grass for the bowl (day and moonlit night).
+const GRASS_DESERT: RGB = { r: 226, g: 198, b: 142 };
+const GRASS_DESERT_DARK: RGB = { r: 118, g: 108, b: 92 };
 
 // Helpers.
 // Map a world-space Y to the current water gradient color.
@@ -234,7 +237,9 @@ export function drawSea(p: ShapeCanvas, _x: number, _y: number, _r: number, opts
     : opts.paletteTheme === 'warm' ? SEA_WARM_PALETTE
     : opts.paletteTheme === 'cool' ? SEA_COOL_PALETTE
     : SEA_BASE_PALETTE);
-  const grassPal = darkMode ? GRASS_DARK : GRASS_BASE;
+  const grassPal = darkMode ? (style.preset === "desert" ? GRASS_DESERT_DARK : GRASS_DARK)
+    : style.preset === "desert" ? GRASS_DESERT
+    : GRASS_BASE;
   const cell = projection.cell;
   const cellW = projection.cellW ?? cell;
   const cellH = projection.cellH ?? cell;
@@ -571,7 +576,7 @@ export function drawSea(p: ShapeCanvas, _x: number, _y: number, _r: number, opts
     p.pop();
   }
 
-  // SPILL (particle-2) - drawn last so droplets render above the bowl
+  // SPILL (puff emitter) - drawn last so droplets render above the bowl
   if (T.spill.enable && shouldDrawColorDetails) {
     // Remove clip before spill so particles can render into the bleed area (sea has 0.45-tile
     // horizontal bleed on each side - enough for the falling corridors to sit outside the pool).

@@ -62,14 +62,14 @@
 .welcome-title-layer { position: relative; display: flex; justify-content: center; align-items: flex-start; z-index: 5; }
 .welcome-title-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-md); }
 .welcome-title { background: var(--ui-text-title); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; display: inline-block; }
-.welcome-text { color: var(--ui-title); opacity: 0.9; }
+.welcome-text { color: var(--ui-title); opacity: 0.9;}
 
 button.more-info-trigger { display: inline-flex; align-items: center; justify-content: center; margin: 0; padding: 0; border: 0; background: transparent; }
-.more-info-trigger:hover .more-info-trigger__icon-box { background: var(--btn-secondary-hover-bg); }
 .more-info-trigger:focus-visible { outline: 2px solid var(--ui-border-strong); outline-offset: 3px; border-radius: var(--btn-radius); }
-.more-info-trigger__label { color: var(--ui-title); font-family: var(--font-body); font-size: var(--type-p-size); font-weight: var(--font-ui-weight); line-height: var(--type-body-line); }
-.more-info-trigger__duration { margin-left: 0.4em; margin-right: var(--space-md); font-size: 0.85em; font-weight: 400; color: var(--ui-title); opacity: 0.7; }
-.more-info-trigger__icon-box { display: inline-flex; align-items: center; justify-content: center; padding: var(--container-md); border-radius: var(--btn-radius); background: var(--btn-secondary-bg); color: var(--btn-secondary-text); transition: background 120ms ease; }
+.more-info-trigger__label { color: var(--ui-title); font-family: var(--font-body); font-size: calc(var(--type-p-size) * 1.15); font-weight: var(--font-ui-weight); line-height: var(--type-body-line); }
+.more-info-trigger__duration { margin-left: 0.4em; font-size: 0.85em; font-weight: 400; color: var(--ui-title); opacity: 0.7; }
+/* Bare icon, no button box: coloured like the label text beside it. */
+.more-info-trigger__icon-box { display: inline-flex; align-items: center; justify-content: center; margin-left: var(--space-sm); --ui-icon-fill: var(--ui-title); }
 
 .onboarding-canvas { top: 0; right: 0; width: 100%; position: absolute; overflow: hidden; }
 
@@ -87,9 +87,12 @@ button.more-info-trigger { display: inline-flex; align-items: center; justify-co
 }
 
 @media (min-width: 1025px) {
-  .onboarding-canvas { height: clamp(675px, 2.8vw, 860px); }
-  .welcome-title-layer { height: clamp(675px, 2.8vw, 860px); align-items: center; }
-  .welcome-title-inner { top: -176px; }
+  /* Viewport-relative so the survey card peeks just below the city on any desktop height. */
+  .onboarding-canvas, .welcome-title-layer { --landing-canvas-h: clamp(540px, 68vh, 760px); }
+  .onboarding-canvas { height: var(--landing-canvas-h); }
+  .welcome-title-layer { height: var(--landing-canvas-h); align-items: center; }
+  /* Pin the title where it sat with the old 675px layer, regardless of the new height. */
+  .welcome-title-inner { top: calc(-172px + (675px - var(--landing-canvas-h)) / 2); }
 }
 
 @media (min-width: 768px) {

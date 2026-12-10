@@ -1,6 +1,6 @@
 // src/onboarding/role-picker/role-step.tsx
 import styles from "./role-picker.module.css";
-import { Button } from "../../app/ui/Button";
+import { Button } from "../../app-core/ui-generics/Button";
 import RolePicker from ".";
 import type { RoleValue } from ".";
 
@@ -27,7 +27,7 @@ export default function RoleStep({ value, onChange, onNext, error }: RoleStepPro
         <div className={styles.onboarding}>
           <div className={styles.roleStepHeading}>
             <h2 className="welcome-text">
-              Generating Stylized Cities from Collective Choices
+              Living Cities Shaped by Sustainable Choices
             </h2>
           </div>
 
