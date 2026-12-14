@@ -10,7 +10,7 @@ WebGL visualization subsystem for the collective results. It renders after surve
 - Renders after survey completion or in observer mode.
 - Uses distance-aware per-shape hitboxes for more reliable pointer and touch interaction.
 - Uses Three.js scene/camera data to place tooltips against each sprite's resolved hitbox.
-- Converts `scene-canvas` shape drawers into offscreen sprite textures for the WebGL scene.
+- Converts `canvas-engine-2.5d` shape drawers into offscreen sprite textures for the WebGL scene.
 
 <br>
 
@@ -54,7 +54,7 @@ graph-runtime/index.tsx
 ```txt
 survey row average / identity
   -> resolveSpriteVisual(...)
-  -> scene-canvas shape drawer
+  -> canvas-engine-2.5d shape drawer
   -> offscreen Canvas2D surface
   -> Three.js CanvasTexture
   -> SpriteShape in the R3F scene

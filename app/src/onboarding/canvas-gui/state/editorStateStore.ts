@@ -10,23 +10,23 @@
 import { create } from 'zustand';
 
 // the file itself, not the editor-runtime index: that pulls in the whole engine
-import { editorDefaultGridLayout } from "../../../scene-canvas/editor-runtime/editorGridDefaults";
+import { editorDefaultGridLayout } from "../../../canvas-engine-2.5d/editor-runtime/editorGridDefaults";
 import {
   editorCanvasSizeOf,
   ONBOARDING_GRID,
   type EditorCanvasSize,
-} from "../../../scene-canvas/scene-rules/canvas-padding/onboarding";
-import type { OnboardingAmbientParticles } from "../../../scene-canvas/scene-rules/ambient-particles/onboarding";
-import type { OnboardingBackgrounds } from "../../../scene-canvas/scene-rules/backgrounds/onboarding";
-import type { OnboardingFog } from "../../../scene-canvas/scene-rules/fog/onboarding";
-import type { OnboardingFoliage } from "../../../scene-canvas/scene-rules/foliage/onboarding";
-import type { ScenePreset } from "../../../scene-canvas/scene-rules/lookup";
-import type { ScenePlacementRules } from "../../../scene-canvas/scene-rules/placement-rules";
+} from "../../../canvas-engine-2.5d/scene-rules/canvas-padding/onboarding";
+import type { OnboardingAmbientParticles } from "../../../canvas-engine-2.5d/scene-rules/ambient-particles/onboarding";
+import type { OnboardingBackgrounds } from "../../../canvas-engine-2.5d/scene-rules/backgrounds/onboarding";
+import type { OnboardingFog } from "../../../canvas-engine-2.5d/scene-rules/fog/onboarding";
+import type { OnboardingFoliage } from "../../../canvas-engine-2.5d/scene-rules/foliage/onboarding";
+import type { ScenePreset } from "../../../canvas-engine-2.5d/scene-rules/lookup";
+import type { ScenePlacementRules } from "../../../canvas-engine-2.5d/scene-rules/placement-rules";
 import {
   editorZonesToPlacements,
   type EditorZoneSets,
-} from "../../../scene-canvas/scene-rules/placement-rules/editorZones";
-import { ONBOARDING_ZONES } from "../../../scene-canvas/scene-rules/placement-rules/onboarding";
+} from "../../../canvas-engine-2.5d/scene-rules/placement-rules/editorZones";
+import { ONBOARDING_ZONES } from "../../../canvas-engine-2.5d/scene-rules/placement-rules/onboarding";
 import type { NotationSectionId } from "../notation/sections";
 import { resolveSimulatedViewport } from "../workspace/lib/simulated-viewport";
 
@@ -165,8 +165,9 @@ export interface EditorStateStore {
   // Last saved text per tab; missing = the source file as written.
   notationSaved: Partial<Record<NotationSectionId, string>>;
   // The shapes on the editor canvas: per device, each fixed zone's shapes and their exact
-  // spots. Starts as placement-rules/onboarding.ts; the Placements tab's Save and the select
-  // tool's drops change it.
+  // spots, shared by every preset (a preset only changes the look). Starts as
+  // placement-rules/onboarding.ts; the Placements tab's Save and the brush / eraser / select
+  // change it.
   zoneSets: EditorZoneSets;
   // the engine's placement rules built from zoneSets (null until they first change: the
   // scene's own onboarding lookup is the same thing)
@@ -177,7 +178,7 @@ export interface EditorStateStore {
   // Saved backgrounds replace the scene's onboarding backgrounds (all presets, light + dark).
   backgroundsOverride: OnboardingBackgrounds | null;
   saveBackgroundsNotation: (text: string, backgrounds: OnboardingBackgrounds) => void;
-  // Saved ambient particles / fog / foliage replace the scene's onboarding ones (light + dark).
+  // Saved ambient particles / fog / foliage replace the scene's onboarding ones (all presets, light + dark).
   ambientParticlesOverride: OnboardingAmbientParticles | null;
   saveAmbientParticlesNotation: (text: string, particles: OnboardingAmbientParticles) => void;
   fogOverride: OnboardingFog | null;

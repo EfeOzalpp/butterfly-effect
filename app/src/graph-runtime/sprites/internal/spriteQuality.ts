@@ -1,4 +1,4 @@
-import type { DeviceType } from '../../../scene-canvas/shared/responsiveness';
+import type { DeviceType } from '../../../canvas-engine-2.5d/shared/responsiveness';
 
 const MAX_TILE_BY_DEVICE: Record<DeviceType, number> = {
   mobile: 96,

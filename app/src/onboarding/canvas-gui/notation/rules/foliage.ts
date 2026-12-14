@@ -1,9 +1,9 @@
 // src/onboarding/canvas-gui/notation/rules/foliage.ts
 // Foliage tab rules: foliage/onboarding.ts's ONBOARDING_FOLIAGE.
-//   { temperate: { light, dark }, desert: { light, dark } }, each { layers: [...] }
+//   { temperate, desert, winter: { light, dark } }, each { layers: [...] }
 // Checks only what foliage/types.ts allows (runtimePreset isn't offered here).
 
-import type { OnboardingFoliage } from "../../../../scene-canvas/scene-rules/foliage/onboarding";
+import type { OnboardingFoliage } from "../../../../canvas-engine-2.5d/scene-rules/foliage/onboarding";
 import { checkSchema, type Read, type SchemaCheck } from "../lib/schema";
 
 export function checkFoliageNotation(text: string): SchemaCheck<OnboardingFoliage> {

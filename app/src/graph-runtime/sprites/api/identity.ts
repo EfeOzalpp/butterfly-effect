@@ -1,5 +1,5 @@
-import { houseHasChimney } from '../../../scene-canvas/shapes/house';
-import { resolvePowerVisualKind, type PowerVisualKind } from '../../../scene-canvas/shapes/power';
+import { houseHasChimney } from '../../../canvas-engine-2.5d/shapes/house';
+import { resolvePowerVisualKind, type PowerVisualKind } from '../../../canvas-engine-2.5d/shapes/power';
 import { makeSpriteSeedKey } from '../internal/spritePolicy';
 import type { ShapeKey, SpriteAssignment, SpriteShapeProps } from '../types';
 

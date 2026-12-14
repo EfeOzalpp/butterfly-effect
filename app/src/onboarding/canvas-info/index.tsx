@@ -9,7 +9,7 @@ import ChevronIcon from "../../assets/svg/chevron/ChevronIcon";
 import { useCanvasRuntimeStore } from "../../app-core/state/stores/canvas-runtime-store";
 import styles from "./canvas-info.module.css";
 
-const SpotlightEntry = React.lazy(() => import("../../scene-canvas-instances/SpotlightEntry"));
+const SpotlightEntry = React.lazy(() => import("../../canvas-engine-instances/SpotlightEntry"));
 
 // Fallback cap only - on an idle browser this fires almost immediately via
 // requestIdleCallback instead of always eating the full flat delay. Same

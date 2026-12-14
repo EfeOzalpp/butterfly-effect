@@ -6,8 +6,8 @@
 // 0.01 steps. The canvas is size: "default" (or left out), or a set width and height,
 // each in px (1500 / "1500px") or vw / vh of the browser window ("80vw"); units can mix.
 
-import type { EditorCanvasSize, EditorGridSpec } from "../../../../scene-canvas/scene-rules/canvas-padding/onboarding";
-import type { DeviceType } from "../../../../scene-canvas/shared/responsiveness";
+import type { EditorCanvasSize, EditorGridSpec } from "../../../../canvas-engine-2.5d/scene-rules/canvas-padding/onboarding";
+import type { DeviceType } from "../../../../canvas-engine-2.5d/shared/responsiveness";
 import { nodeStart, parseNotation, type NotationEntry, type NotationError, type NotationNode } from "../lib/parse";
 import { createReporter, NOTATION_DEVICES, readDevices } from "../lib/validate";
 

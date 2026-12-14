@@ -2,7 +2,7 @@
 // Shared pieces for each tab's rules: collect errors with positions, check value kinds,
 // and walk the per-device top level (mobile / tablet / laptop) every editor section uses.
 
-import type { DeviceType } from "../../../../scene-canvas/shared/responsiveness";
+import type { DeviceType } from "../../../../canvas-engine-2.5d/shared/responsiveness";
 import { nodeStart, type NotationError, type NotationNode } from "./parse";
 
 export const NOTATION_DEVICES = ["mobile", "tablet", "laptop"] as const satisfies readonly DeviceType[];

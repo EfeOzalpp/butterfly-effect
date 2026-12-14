@@ -13,8 +13,8 @@ import Navigation from "../navigation"; // navigation is included in server-side
 
 // gated via ClientOnly
 import DataVisualization from "../graph-runtime";
-import CanvasEntry from "../scene-canvas-instances/OnboardingEntry";
-import CityOverlay from "../scene-canvas-instances/CityEntry";
+import CanvasEntry from "../canvas-engine-instances/OnboardingEntry";
+import CityOverlay from "../canvas-engine-instances/CityEntry";
 
 import { AppBrowserPolicies } from "./browser-policies";
 import { DeferredGraphPreloader, DeferredGamificationPreloader } from "./deferred-preloaders";
@@ -30,7 +30,7 @@ import "../styles/global-styles.css";
 import "../styles/ui-generics/button.css";
 import "../styles/ui-system.css";
 
-const QuestionnaireEntry = React.lazy(() => import("../scene-canvas-instances/QuestionnaireEntry"));
+const QuestionnaireEntry = React.lazy(() => import("../canvas-engine-instances/QuestionnaireEntry"));
 const GraphBGDark = React.lazy(() => import("../navigation/right/system-color"));
 const AppInner: React.FC = () => {
   recordOwnRender("AppInner");

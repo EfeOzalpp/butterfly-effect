@@ -2,9 +2,9 @@
 // Placements notation. Every shape is pinned to the tile it's drawn on first
 // (lib/shape-drag.ts pinSpots), so the recompose the new zones trigger moves nothing.
 
-import type { EngineControls, EngineFieldItem } from "../../../scene-canvas/runtime/engine/types";
-import type { EditorZone } from "../../../scene-canvas/scene-rules/placement-rules/editorZones";
-import type { DeviceType } from "../../../scene-canvas/shared/responsiveness";
+import type { EngineControls, EngineFieldItem } from "../../../canvas-engine-2.5d/runtime/engine/types";
+import type { EditorZone } from "../../../canvas-engine-2.5d/scene-rules/placement-rules/editorZones";
+import type { DeviceType } from "../../../canvas-engine-2.5d/shared/responsiveness";
 import { useEditorStateStore } from "../state/editorStateStore";
 import { pinSpots, renameItems } from "./lib/shape-drag";
 

@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { useUiStore } from "../../../app-core/state/stores/ui-store";
 
-import { CANVAS_PADDING, resolvePaddingSpec } from "../../../scene-canvas/scene-rules/canvas-padding";
+import { CANVAS_PADDING, resolvePaddingSpec } from "../../../canvas-engine-2.5d/scene-rules/canvas-padding";
 import {
   deviceType,
   getViewportSize,
-} from "../../../scene-canvas/shared/responsiveness";
+} from "../../../canvas-engine-2.5d/shared/responsiveness";
 import {
   justifyContentForUiPlacement,
   makeCenteredSquareGrid,
@@ -15,7 +15,7 @@ import {
   type UiGridPlacementInput,
   uiGridPlacementToPx,
   usedRowsFromSpec,
-} from "../../../scene-canvas/grid-layout";
+} from "../../../canvas-engine-2.5d/grid-layout";
 
 interface CanvasBox {
   width: number;

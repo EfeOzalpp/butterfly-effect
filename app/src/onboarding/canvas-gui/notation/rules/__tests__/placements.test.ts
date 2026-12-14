@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { ONBOARDING_ZONES } from "../../../../../scene-canvas/scene-rules/placement-rules/onboarding";
-import type { EditorZoneSets } from "../../../../../scene-canvas/scene-rules/placement-rules/editorZones";
+import { ONBOARDING_ZONES } from "../../../../../canvas-engine-2.5d/scene-rules/placement-rules/onboarding";
+import type { EditorZoneSets } from "../../../../../canvas-engine-2.5d/scene-rules/placement-rules/editorZones";
 import { extractExportedObject } from "../../lib/extract";
 import { checkPlacementsNotation, formatShapes, syncPlacementsText } from "../placements";
 
 const SOURCE = readFileSync(
-  resolve(__dirname, "../../../../../scene-canvas/scene-rules/placement-rules/onboarding.ts"),
+  resolve(__dirname, "../../../../../canvas-engine-2.5d/scene-rules/placement-rules/onboarding.ts"),
   "utf8"
 ).replace(/\r\n?/g, "\n");
 

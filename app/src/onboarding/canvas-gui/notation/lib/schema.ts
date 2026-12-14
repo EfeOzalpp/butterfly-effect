@@ -4,8 +4,8 @@
 // what the type allows, reports a positioned error if it doesn't fit, and returns false.
 // checkSchema then hands back the text as plain values once everything fits.
 
-import { parseCssColor } from "../../../../scene-canvas/runtime/render/passes/shared/color";
-import { SCENE_PRESETS } from "../../../../scene-canvas/scene-rules/lookup";
+import { parseCssColor } from "../../../../canvas-engine-2.5d/runtime/render/passes/shared/color";
+import { SCENE_PRESETS } from "../../../../canvas-engine-2.5d/scene-rules/lookup";
 import { nodeStart, parseNotation, toPlain, type NotationError, type NotationNode } from "./parse";
 import { createReporter, type Reporter } from "./validate";
 
@@ -109,7 +109,7 @@ export function schemaReaders(reporter: Reporter) {
     ? color(node, label)
     : listEach(object({ color: { read: color }, alpha: { read: number, optional: true } }))(node, label));
 
-  /** { temperate, desert }: one value per scene preset */
+  /** { temperate, desert, winter }: one value per scene preset */
   const perPreset = (read: Read): Read => object(Object.fromEntries(SCENE_PRESETS.map((p) => [p, { read }])));
 
   return {

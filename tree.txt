@@ -682,12 +682,12 @@ butterfly-effect/
 |   |   |   |-- renderProfilerStats.ts
 |   |   |   |-- renderProfilerStatsGraph.ts
 |   |   |   \-- rerenderBenchmark.ts
-|   |   |-- scene-canvas-instances/
+|   |   |-- canvas-engine-instances/
 |   |   |   |-- CityEntry.tsx
 |   |   |   |-- OnboardingEntry.tsx
 |   |   |   |-- QuestionnaireEntry.tsx
 |   |   |   \-- SpotlightEntry.tsx
-|   |   |-- scene-canvas/
+|   |   |-- canvas-engine-2.5d/
 |   |   |   |-- editor-runtime/
 |   |   |   |   |-- editorCanvasDarkMode.ts
 |   |   |   |   |-- editorGridDefaults.ts

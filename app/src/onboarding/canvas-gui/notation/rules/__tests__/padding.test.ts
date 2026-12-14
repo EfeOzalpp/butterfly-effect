@@ -5,13 +5,13 @@ import {
   editorCanvasSizeOf,
   ONBOARDING_GRID,
   type EditorGridEntry,
-} from "../../../../../scene-canvas/scene-rules/canvas-padding/onboarding";
-import type { DeviceType } from "../../../../../scene-canvas/shared/responsiveness";
+} from "../../../../../canvas-engine-2.5d/scene-rules/canvas-padding/onboarding";
+import type { DeviceType } from "../../../../../canvas-engine-2.5d/shared/responsiveness";
 import { extractExportedObject } from "../../lib/extract";
 import { checkGridNotation, syncGridText } from "../padding";
 
 const SOURCE = readFileSync(
-  resolve(__dirname, "../../../../../scene-canvas/scene-rules/canvas-padding/onboarding.ts"),
+  resolve(__dirname, "../../../../../canvas-engine-2.5d/scene-rules/canvas-padding/onboarding.ts"),
   "utf8"
 ).replace(/\r\n?/g, "\n");
 

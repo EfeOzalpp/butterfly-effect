@@ -36,7 +36,7 @@ export function AppBrowserPolicies({
     if (typeof window === "undefined" || !vizVisible) return;
     // When users leave the graph, the onboarding canvas is likely next.
     return scheduleIdle(() => {
-      void import("../scene-canvas-instances/QuestionnaireEntry");
+      void import("../canvas-engine-instances/QuestionnaireEntry");
     });
   }, [vizVisible]);
 

@@ -1,5 +1,5 @@
-import { zoneSpotItemId } from "../../../../../scene-canvas/scene-logic/composeField";
-import type { EditorZone } from "../../../../../scene-canvas/scene-rules/placement-rules/editorZones";
+import { zoneSpotItemId } from "../../../../../canvas-engine-2.5d/scene-logic/composeField";
+import type { EditorZone } from "../../../../../canvas-engine-2.5d/scene-rules/placement-rules/editorZones";
 import { brushCells } from "../brush";
 import { eraseShapes, newStroke, paintBrush, strokeRoll, type PaintState } from "../paint";
 import type { DragGrid } from "../shape-drag";

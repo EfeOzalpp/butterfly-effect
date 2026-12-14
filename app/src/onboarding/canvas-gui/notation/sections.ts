@@ -2,15 +2,15 @@
 // One entry per notation tab. Each reads its scene-rule file as written (Vite ?raw),
 // shows the object assigned to the named export, and brings its own rules and save.
 
-import ambientParticlesSource from "../../../scene-canvas/scene-rules/ambient-particles/onboarding.ts?raw";
-import backgroundsSource from "../../../scene-canvas/scene-rules/backgrounds/onboarding.ts?raw";
-import paddingSource from "../../../scene-canvas/scene-rules/canvas-padding/onboarding.ts?raw";
-import fogSource from "../../../scene-canvas/scene-rules/fog/onboarding.ts?raw";
-import foliageSource from "../../../scene-canvas/scene-rules/foliage/onboarding.ts?raw";
-import placementsSource from "../../../scene-canvas/scene-rules/placement-rules/onboarding.ts?raw";
-import type { EditorCanvasSize } from "../../../scene-canvas/scene-rules/canvas-padding/onboarding";
-import type { EditorZoneSets } from "../../../scene-canvas/scene-rules/placement-rules/editorZones";
-import type { DeviceType } from "../../../scene-canvas/shared/responsiveness";
+import ambientParticlesSource from "../../../canvas-engine-2.5d/scene-rules/ambient-particles/onboarding.ts?raw";
+import backgroundsSource from "../../../canvas-engine-2.5d/scene-rules/backgrounds/onboarding.ts?raw";
+import paddingSource from "../../../canvas-engine-2.5d/scene-rules/canvas-padding/onboarding.ts?raw";
+import fogSource from "../../../canvas-engine-2.5d/scene-rules/fog/onboarding.ts?raw";
+import foliageSource from "../../../canvas-engine-2.5d/scene-rules/foliage/onboarding.ts?raw";
+import placementsSource from "../../../canvas-engine-2.5d/scene-rules/placement-rules/onboarding.ts?raw";
+import type { EditorCanvasSize } from "../../../canvas-engine-2.5d/scene-rules/canvas-padding/onboarding";
+import type { EditorZoneSets } from "../../../canvas-engine-2.5d/scene-rules/placement-rules/editorZones";
+import type { DeviceType } from "../../../canvas-engine-2.5d/shared/responsiveness";
 import type { DeviceKey, DeviceLayout, EditorStateStore } from "../state/editorStateStore";
 import { extractExportedObject } from "./lib/extract";
 import type { NotationError } from "./lib/parse";
@@ -84,11 +84,12 @@ const DEVICE_ANCHORS: readonly NotationAnchor[] = [
   { label: "Desktop", key: "laptop" },
 ];
 
-// Backgrounds and Foliage are grouped by preset, each with a day (light) and night (dark)
+// Backgrounds, Particles, Haze and Foliage are grouped by preset, each with a day (light) and night (dark)
 // version: the second nav jumps within the preset the first one is on
 const PRESET_ANCHORS: readonly NotationAnchor[] = [
   { label: "Temperate", key: "temperate" },
   { label: "Desert", key: "desert" },
+  { label: "Winter", key: "winter" },
 ];
 const DAY_NIGHT_ANCHORS: readonly NotationAnchor[] = [
   { label: "Day", key: "light" },
@@ -175,11 +176,12 @@ export const NOTATION_SECTIONS: readonly NotationSection[] = [
       if (!result.ok) return result;
       return { ok: true, save: (actions) => { actions.saveAmbientParticlesNotation(text, result.value); } };
     },
-    anchors: [],
+    anchors: PRESET_ANCHORS,
+    subAnchors: DAY_NIGHT_ANCHORS,
   },
   {
     id: "fog",
-    label: "Fog",
+    label: "Haze",
     sourcePath: "fog/onboarding.ts",
     text: fromSource(fogSource, "ONBOARDING_FOG"),
     check: (text) => {
@@ -187,7 +189,8 @@ export const NOTATION_SECTIONS: readonly NotationSection[] = [
       if (!result.ok) return result;
       return { ok: true, save: (actions) => { actions.saveFogNotation(text, result.value); } };
     },
-    anchors: [],
+    anchors: PRESET_ANCHORS,
+    subAnchors: DAY_NIGHT_ANCHORS,
   },
   {
     id: "foliage",

@@ -2,7 +2,7 @@
 import {
   makeOffscreenShapeSurface,
   type OffscreenShapeSurface,
-} from '../../../scene-canvas/offscreenShapeSurface';
+} from '../../../canvas-engine-2.5d/offscreenShapeSurface';
 
 type CanvasFacade = OffscreenShapeSurface;
 

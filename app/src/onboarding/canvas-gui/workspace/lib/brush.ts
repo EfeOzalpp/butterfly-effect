@@ -6,8 +6,8 @@
 // the tile under the pointer always is. Only the used rows count, and of those only the
 // rows in the chosen band: above the horizon (sky), below it (ground), or both.
 
-import { horizonSkyRows } from "../../../../scene-canvas/grid-layout/horizonRowHeights";
-import type { GridCell } from "../../../../scene-canvas/runtime/debug/flags";
+import { horizonSkyRows } from "../../../../canvas-engine-2.5d/grid-layout/horizonRowHeights";
+import type { GridCell } from "../../../../canvas-engine-2.5d/runtime/debug/flags";
 import type { DrawingBand } from "../../state/editorStateStore";
 import { cellWIn, colsIn, rowAtY, type DragGrid, type Point } from "./shape-drag";
 

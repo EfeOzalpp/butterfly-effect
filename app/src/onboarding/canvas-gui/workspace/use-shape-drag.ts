@@ -10,10 +10,10 @@
 
 import { useEffect, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from "react";
 
-import { selectScale } from "../../../scene-canvas/modifiers/item-state/select";
-import type { EngineControls, EngineFieldItem } from "../../../scene-canvas/runtime/engine/types";
-import { hitTestFieldItem } from "../../../scene-canvas/runtime/geometry/hitTest";
-import type { DeviceType } from "../../../scene-canvas/shared/responsiveness";
+import { selectScale } from "../../../canvas-engine-2.5d/modifiers/item-state/select";
+import type { EngineControls, EngineFieldItem } from "../../../canvas-engine-2.5d/runtime/engine/types";
+import { hitTestFieldItem } from "../../../canvas-engine-2.5d/runtime/geometry/hitTest";
+import type { DeviceType } from "../../../canvas-engine-2.5d/shared/responsiveness";
 import { useEditorStateStore } from "../state/editorStateStore";
 import { commitZones } from "./commit-zones";
 import { toCanvas } from "./lib/canvas-point";

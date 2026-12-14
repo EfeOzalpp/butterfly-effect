@@ -10,6 +10,7 @@ import shared from "../top-tools.module.css";
 const PRESETS = [
   { value: "desert", label: "Desert" },
   { value: "temperate", label: "Temperate" },
+  { value: "winter", label: "Winter" },
 ] as const satisfies readonly { value: PresetValue; label: string }[];
 
 export default function Presets() {

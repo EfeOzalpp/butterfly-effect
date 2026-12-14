@@ -1,4 +1,4 @@
-import type { EngineControls } from "../../../../scene-canvas/runtime/engine/types";
+import type { EngineControls } from "../../../../canvas-engine-2.5d/runtime/engine/types";
 import type { Point } from "./shape-drag";
 
 /** a client point in the canvas's logical px (the workspace zoom scales it on screen) */
