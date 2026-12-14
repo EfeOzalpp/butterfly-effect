@@ -13,12 +13,12 @@
 // Each tile or shape is rolled once per stroke: going over it again in the same stroke
 // changes nothing, a new stroke rolls again.
 
-import { zoneSpotItemId } from "../../../../scene-canvas/scene-logic/composeField";
-import type { EngineFieldItem } from "../../../../scene-canvas/runtime/engine/types";
-import type { GridCell } from "../../../../scene-canvas/runtime/debug/flags";
-import type { EditorZone } from "../../../../scene-canvas/scene-rules/placement-rules/editorZones";
-import type { ShapeName } from "../../../../scene-canvas/scene-rules/shapeCatalog";
-import { footprintForShape } from "../../../../scene-canvas/scene-rules/shapeFootprints";
+import { zoneSpotItemId } from "../../../../canvas-engine-2.5d/scene-logic/composeField";
+import type { EngineFieldItem } from "../../../../canvas-engine-2.5d/runtime/engine/types";
+import type { GridCell } from "../../../../canvas-engine-2.5d/runtime/debug/flags";
+import type { EditorZone } from "../../../../canvas-engine-2.5d/scene-rules/placement-rules/editorZones";
+import type { ShapeName } from "../../../../canvas-engine-2.5d/scene-rules/shapeCatalog";
+import { footprintForShape } from "../../../../canvas-engine-2.5d/scene-rules/shapeFootprints";
 import {
   cellWIn,
   colsIn,

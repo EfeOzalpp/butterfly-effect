@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, type MutableRefObject, type PointerEvent as ReactPointerEvent } from "react";
 
-import type { EngineControls } from "../../../scene-canvas/runtime/engine/types";
+import type { EngineControls } from "../../../canvas-engine-2.5d/runtime/engine/types";
 import type { DrawingBand } from "../state/editorStateStore";
 import { bandRows, brushCells } from "./lib/brush";
 import { toCanvas } from "./lib/canvas-point";

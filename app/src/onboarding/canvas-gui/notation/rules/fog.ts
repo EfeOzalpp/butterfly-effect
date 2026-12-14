@@ -1,14 +1,14 @@
 // src/onboarding/canvas-gui/notation/rules/fog.ts
-// Fog tab rules: fog/onboarding.ts's ONBOARDING_FOG.
-//   { light: FogSceneSpec, dark: FogSceneSpec }
+// Haze tab rules (the engine calls it fog): fog/onboarding.ts's ONBOARDING_FOG.
+//   { temperate, desert, winter: { light: FogSceneSpec, dark: FogSceneSpec } }
 // Checks only what fog/types.ts allows. A gradient is either the light-source form
 // ({ edgeColor / leftEdgeColor / rightEdgeColor, innerRadiusK }) or a list of { k, color }.
 
-import type { OnboardingFog } from "../../../../scene-canvas/scene-rules/fog/onboarding";
+import type { OnboardingFog } from "../../../../canvas-engine-2.5d/scene-rules/fog/onboarding";
 import { checkSchema, type Read, type SchemaCheck } from "../lib/schema";
 
 export function checkFogNotation(text: string): SchemaCheck<OnboardingFog> {
-  return checkSchema<OnboardingFog>(text, ({ object, number, listEach, nullable }) => {
+  return checkSchema<OnboardingFog>(text, ({ object, number, listEach, nullable, perPreset }) => {
     const fogColor = object({ r: { read: number }, g: { read: number }, b: { read: number } });
 
     const lightGradient = object({
@@ -34,6 +34,6 @@ export function checkFogNotation(text: string): SchemaCheck<OnboardingFog> {
       sky: { read: mode, optional: true },
       ground: { read: mode, optional: true },
     });
-    return object({ light: { read: scene }, dark: { read: scene } });
+    return perPreset(object({ light: { read: scene }, dark: { read: scene } }));
   });
 }

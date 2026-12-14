@@ -1,4 +1,4 @@
-import { sceneLightPreset, type SceneLightContext } from "../../../scene-canvas/modifiers/lighting";
+import { sceneLightPreset, type SceneLightContext } from "../../../canvas-engine-2.5d/modifiers/lighting";
 
 // Sprite textures are drawn offscreen, so they need their own light context
 // instead of reading the main canvas runtime's scene lighting.

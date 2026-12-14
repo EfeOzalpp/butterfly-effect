@@ -11,8 +11,8 @@ import {
 import { useShallow } from "zustand/react/shallow";
 
 import { usePreferences } from "../../../app-core/state/context/preferences-context";
-import { EditorRuntimePreview, editorCanvasDarkMode } from "../../../scene-canvas/editor-runtime";
-import type { EngineControls } from "../../../scene-canvas/runtime/engine/types";
+import { EditorRuntimePreview, editorCanvasDarkMode } from "../../../canvas-engine-2.5d/editor-runtime";
+import type { EngineControls } from "../../../canvas-engine-2.5d/runtime/engine/types";
 import NotationPage from "../notation";
 import { canvasInk } from "../shared/canvas-ink";
 import { resolveEditorCursor } from "../shared/editor-cursor";

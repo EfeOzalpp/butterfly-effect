@@ -10,20 +10,20 @@
 //   shape wins and every shape its base covers is removed
 // - dropped onto an empty tile, but the footprint still runs into another shape: snap back
 
-import { cellAnchorToPx2 } from "../../../../scene-canvas/grid-layout/coords";
-import type { GridMetrics } from "../../../../scene-canvas/grid-layout/gridMetrics";
-import type { EngineFieldItem } from "../../../../scene-canvas/runtime/engine/types";
-import { zoneSpotItemId } from "../../../../scene-canvas/scene-logic/composeField";
+import { cellAnchorToPx2 } from "../../../../canvas-engine-2.5d/grid-layout/coords";
+import type { GridMetrics } from "../../../../canvas-engine-2.5d/grid-layout/gridMetrics";
+import type { EngineFieldItem } from "../../../../canvas-engine-2.5d/runtime/engine/types";
+import { zoneSpotItemId } from "../../../../canvas-engine-2.5d/scene-logic/composeField";
 import {
   baseTileToSpot,
   spotToBaseTile,
   zoneIndexOfBaseTile,
   type BaseTile,
   type SpotGrid,
-} from "../../../../scene-canvas/scene-logic/zoneSpots";
-import type { EditorZone } from "../../../../scene-canvas/scene-rules/placement-rules/editorZones";
-import type { ZoneSpot } from "../../../../scene-canvas/scene-rules/placement-rules";
-import { SHAPES, type ShapeName } from "../../../../scene-canvas/scene-rules/shapeCatalog";
+} from "../../../../canvas-engine-2.5d/scene-logic/zoneSpots";
+import type { EditorZone } from "../../../../canvas-engine-2.5d/scene-rules/placement-rules/editorZones";
+import type { ZoneSpot } from "../../../../canvas-engine-2.5d/scene-rules/placement-rules";
+import { SHAPES, type ShapeName } from "../../../../canvas-engine-2.5d/scene-rules/shapeCatalog";
 
 /** what dragging needs from the engine's layout (GridCacheState) */
 export interface DragGrid {

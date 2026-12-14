@@ -9,7 +9,7 @@ import { BUTTON_QUESTIONS } from "./questions-lookup";
 
 // Derived from the grid hook + the layout lookup
 import { useResolvedButtonLayout } from "./resolve-layout";
-import type { Place } from "../../scene-canvas/grid-layout/occupancy";
+import type { Place } from "../../canvas-engine-2.5d/grid-layout/occupancy";
 
 // test
 import { recordOwnRender } from "../../render-test/renderProfilerStats";

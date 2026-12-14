@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { ONBOARDING_BACKGROUNDS } from "../../../../../scene-canvas/scene-rules/backgrounds/onboarding";
+import { ONBOARDING_BACKGROUNDS } from "../../../../../canvas-engine-2.5d/scene-rules/backgrounds/onboarding";
 import { anchorLineIndexes } from "../../lib/anchors";
 import { extractExportedObject } from "../../lib/extract";
 import { checkBackgroundsNotation, syncDarkModeText } from "../backgrounds";
 
 const SOURCE = readFileSync(
-  resolve(__dirname, "../../../../../scene-canvas/scene-rules/backgrounds/onboarding.ts"),
+  resolve(__dirname, "../../../../../canvas-engine-2.5d/scene-rules/backgrounds/onboarding.ts"),
   "utf8"
 ).replace(/\r\n?/g, "\n");
 
@@ -56,7 +56,7 @@ describe("checkBackgroundsNotation", () => {
     expect(messagesOf(notationOf(value))).toEqual([
       "The notation is missing desert.",
       "temperate is missing dark.",
-      `"jungle" isn't part of the notation. It can have darkMode, temperate or desert.`,
+      `"jungle" isn't part of the notation. It can have darkMode, temperate, desert or winter.`,
     ]);
   });
 
@@ -72,11 +72,12 @@ describe("checkBackgroundsNotation", () => {
     ]);
   });
 
-  it("has one Temperate and one Desert section for the jump nav", () => {
-    const [temperate, desert] = anchorLineIndexes(TEXT, ["temperate", "desert"]);
+  it("has one Temperate, one Desert and one Winter section for the jump nav", () => {
+    const [temperate, desert, winter] = anchorLineIndexes(TEXT, ["temperate", "desert", "winter"]);
     expect(temperate).not.toBeNull();
     expect(desert).not.toBeNull();
-    expect(TEXT.split("\n").filter((line) => /^\s*(temperate|desert):/.test(line))).toHaveLength(2);
+    expect(winter).not.toBeNull();
+    expect(TEXT.split("\n").filter((line) => /^\s*(temperate|desert|winter):/.test(line))).toHaveLength(3);
   });
 
   it("reads darkMode as true or false only", () => {

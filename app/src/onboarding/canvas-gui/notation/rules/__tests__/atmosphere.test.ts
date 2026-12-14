@@ -1,16 +1,16 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { ONBOARDING_AMBIENT_PARTICLES } from "../../../../../scene-canvas/scene-rules/ambient-particles/onboarding";
-import { ONBOARDING_FOG } from "../../../../../scene-canvas/scene-rules/fog/onboarding";
-import { ONBOARDING_FOLIAGE } from "../../../../../scene-canvas/scene-rules/foliage/onboarding";
+import { ONBOARDING_AMBIENT_PARTICLES } from "../../../../../canvas-engine-2.5d/scene-rules/ambient-particles/onboarding";
+import { ONBOARDING_FOG } from "../../../../../canvas-engine-2.5d/scene-rules/fog/onboarding";
+import { ONBOARDING_FOLIAGE } from "../../../../../canvas-engine-2.5d/scene-rules/foliage/onboarding";
 import { extractExportedObject } from "../../lib/extract";
 import { checkAmbientParticlesNotation } from "../ambientParticles";
 import { checkFogNotation } from "../fog";
 import { checkFoliageNotation } from "../foliage";
 
 function textOf(path: string, exportName: string): string {
-  const source = readFileSync(resolve(__dirname, "../../../../../scene-canvas/scene-rules", path), "utf8")
+  const source = readFileSync(resolve(__dirname, "../../../../../canvas-engine-2.5d/scene-rules", path), "utf8")
     .replace(/\r\n?/g, "\n");
   const text = extractExportedObject(source, exportName);
   if (text === null) throw new Error(`${exportName} not found`);
@@ -29,18 +29,18 @@ describe("Ambient Particles tab", () => {
 
   it("checks layer fields", () => {
     expect(messagesOf(checkAmbientParticlesNotation(TEXT.replace("sizePx: [1, 2],", "sizePx: 2,")))).toEqual([
-      "light.layers[0].sizePx should be a list of 2 numbers, like [0.04, 0.12].",
+      "temperate.light.layers[0].sizePx should be a list of 2 numbers, like [0.04, 0.12].",
     ]);
     expect(messagesOf(checkAmbientParticlesNotation(TEXT.replace("seed: 31,", `seed: 31, shape: "snow",`)))).toEqual([
-      `light.layers[0].shape must be "dot" or "rain", not "snow".`,
+      `temperate.light.layers[0].shape must be "dot" or "rain", not "snow".`,
     ]);
     expect(messagesOf(checkAmbientParticlesNotation(TEXT.replace(`"rgb(215, 234, 255)"`, `"pale"`)))).toEqual([
-      `light.layers[0].color[0].color isn't a colour the engine reads. Use rgb(…), rgba(…) or #hex, not "pale".`,
+      `temperate.light.layers[0].color[0].color isn't a colour the engine reads. Use rgb(…), rgba(…) or #hex, not "pale".`,
     ]);
   });
 });
 
-describe("Fog tab", () => {
+describe("Haze tab", () => {
   const TEXT = textOf("fog/onboarding.ts", "ONBOARDING_FOG");
 
   it("reads the file as written", () => {
@@ -49,11 +49,11 @@ describe("Fog tab", () => {
 
   it("accepts null modes and gradient stop lists, and checks colours", () => {
     const value = structuredClone(ONBOARDING_FOG) as unknown as Record<string, Record<string, unknown>>;
-    value.light = { sky: null, ground: { groundGradient: [{ k: 0, color: { r: 1, g: 2, b: 3 } }] } };
+    value.temperate.light = { sky: null, ground: { groundGradient: [{ k: 0, color: { r: 1, g: 2, b: 3 } }] } };
     expect(checkFogNotation(JSON.stringify(value)).ok).toBe(true);
 
     expect(messagesOf(checkFogNotation(TEXT.replace("color: { r: 33, g: 32, b: 40 }", "color: { r: 33, g: 32 }")))).toEqual([
-      "dark.sky.color is missing b.",
+      "temperate.dark.sky.color is missing b.",
     ]);
   });
 });

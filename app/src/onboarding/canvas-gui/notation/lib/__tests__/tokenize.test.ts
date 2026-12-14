@@ -5,7 +5,7 @@ import { extractExportedObject } from "../extract";
 import { highlightLines } from "../highlight";
 import { significant, tokenize } from "../tokenize";
 
-const RULES_DIR = resolve(__dirname, "../../../../../scene-canvas/scene-rules/placement-rules");
+const RULES_DIR = resolve(__dirname, "../../../../../canvas-engine-2.5d/scene-rules/placement-rules");
 const readRules = (file: string) => readFileSync(resolve(RULES_DIR, file), "utf8").replace(/\r\n?/g, "\n");
 
 describe("tokenize", () => {
@@ -43,6 +43,8 @@ describe("extractExportedObject", () => {
   test("cuts the ONBOARDING_ZONES object as written", () => {
     const text = extractExportedObject(readRules("onboarding.ts"), "ONBOARDING_ZONES");
     expect(text?.startsWith("{\n  // Assets are sorted per zone.")).toBe(true);
+    // the notation's own comments come through as written
+    expect(text).toContain('\n  // You can change the actual dimension of the canvas + shape sizing, perspective angle from "Canvas Padding".\n');
     expect(text).toContain("\n  // First breakpoint is Mobile: 3 columns × 10 rows\n  mobile: [\n");
     expect(text?.endsWith("\n}")).toBe(true);
     expect(text).toContain("{ verticalK: [0.1, 0.2], horizontalK: [0, 0.33], shapes: { sun: [[0.5, 0.5]] } },");

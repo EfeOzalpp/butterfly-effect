@@ -6,15 +6,15 @@
 // resized. Only the shapes inside them change, which is all the brush, eraser and select do.
 // Each shape is one exact spot [x, y] inside its zone, 0 – 1 from the zone's top left.
 
-import { SHAPES, type ShapeName } from "../../../../scene-canvas/scene-rules/shapeCatalog";
-import type { ZoneSpot } from "../../../../scene-canvas/scene-rules/placement-rules";
+import { SHAPES, type ShapeName } from "../../../../canvas-engine-2.5d/scene-rules/shapeCatalog";
+import type { ZoneSpot } from "../../../../canvas-engine-2.5d/scene-rules/placement-rules";
 import {
   editorZoneBounds,
   type EditorZone,
   type EditorZoneBounds,
   type EditorZoneSets,
-} from "../../../../scene-canvas/scene-rules/placement-rules/editorZones";
-import type { DeviceType } from "../../../../scene-canvas/shared/responsiveness";
+} from "../../../../canvas-engine-2.5d/scene-rules/placement-rules/editorZones";
+import type { DeviceType } from "../../../../canvas-engine-2.5d/shared/responsiveness";
 import { nodeStart, parseNotation, type NotationError, type NotationNode } from "../lib/parse";
 import { createReporter, NOTATION_DEVICES, readDevices } from "../lib/validate";
 

@@ -1,4 +1,4 @@
-import { horizonSkyRows } from "../../../../../scene-canvas/grid-layout/horizonRowHeights";
+import { horizonSkyRows } from "../../../../../canvas-engine-2.5d/grid-layout/horizonRowHeights";
 import { bandRows, brushCells, brushMenuAt } from "../brush";
 import type { DragGrid } from "../shape-drag";
 

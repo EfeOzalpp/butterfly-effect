@@ -5,9 +5,9 @@ import { startTransition, useEffect } from 'react';
 
 import { getSessionItem } from '../../session';
 
-import type { Place } from '../../../scene-canvas/grid-layout/occupancy';
-import type { SpotlightSignal } from '../../../scene-canvas/hooks/signals';
-import type { EngineFieldItem } from '../../../scene-canvas/runtime/engine/field';
+import type { Place } from '../../../canvas-engine-2.5d/grid-layout/occupancy';
+import type { SpotlightSignal } from '../../../canvas-engine-2.5d/hooks/signals';
+import type { EngineFieldItem } from '../../../canvas-engine-2.5d/runtime/engine/field';
 
 const DEFAULT_AVG = 0.5;
 export const DEFAULT_SPOTLIGHT_SIGNAL: SpotlightSignal = { index: 0, paused: false };

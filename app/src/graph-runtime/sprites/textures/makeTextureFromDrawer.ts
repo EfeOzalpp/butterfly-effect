@@ -12,7 +12,7 @@ import type { SpriteBleed, SpriteFootprint } from '../types';
 import {
   createParticleStore,
   type ParticleStore,
-} from '../../../scene-canvas/modifiers/particles';
+} from '../../../canvas-engine-2.5d/modifiers/particles';
 
 // Static bridge: run a canvas-engine drawer into an offscreen canvas, then hand
 // that canvas to Three as a CanvasTexture.

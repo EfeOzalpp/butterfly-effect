@@ -10,9 +10,9 @@
 // the final placement lands. Lanes are independent, so one canvas never drops
 // another canvas's request. Calls without a lane post immediately, as before.
 
-import type { ComposeOpts, PlacedItem } from "../../scene-canvas/scene-logic/types";
-import { buildFieldPrelude } from "../../scene-canvas/scene-logic/composeField";
-import { composeField } from "../../scene-canvas/scene-logic/composeField";
+import type { ComposeOpts, PlacedItem } from "../../canvas-engine-2.5d/scene-logic/types";
+import { buildFieldPrelude } from "../../canvas-engine-2.5d/scene-logic/composeField";
+import { composeField } from "../../canvas-engine-2.5d/scene-logic/composeField";
 
 type Resolve = (placed: PlacedItem[]) => void;
 

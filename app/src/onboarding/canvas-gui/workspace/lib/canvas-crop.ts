@@ -3,7 +3,7 @@
 // stays put, and the result is written back in the unit each side already uses
 // (px, or vw / vh of the browser window), within the Canvas Padding notation's limits.
 
-import type { EditorCanvasSize } from "../../../../scene-canvas/scene-rules/canvas-padding/onboarding";
+import type { EditorCanvasSize } from "../../../../canvas-engine-2.5d/scene-rules/canvas-padding/onboarding";
 import { GRID_LIMITS } from "../../notation/rules/padding";
 import type { WorkspaceCamera } from "../../state/editorStateStore";
 

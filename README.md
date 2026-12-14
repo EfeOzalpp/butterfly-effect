@@ -86,7 +86,7 @@ A scripted Playwright and React Profiler benchmark measured 21% fewer subtree re
 
 **Graph Runtime:** this folder contains the Sprite pipeline and 3D visualization that sits between Scene Canvas and Three.js/WebGL system.
 
-[Scene Canvas architecture](app/src/scene-canvas/README.md) · [Graph Runtime architecture](app/src/graph-runtime/README.md)
+[Scene Canvas architecture](app/src/canvas-engine-2.5d/README.md) · [Graph Runtime architecture](app/src/graph-runtime/README.md)
 
 <br>
 

@@ -5,8 +5,8 @@
 
 import { useRef, type MutableRefObject, type PointerEvent as ReactPointerEvent } from "react";
 
-import type { EngineControls } from "../../../scene-canvas/runtime/engine/types";
-import type { DeviceType } from "../../../scene-canvas/shared/responsiveness";
+import type { EngineControls } from "../../../canvas-engine-2.5d/runtime/engine/types";
+import type { DeviceType } from "../../../canvas-engine-2.5d/shared/responsiveness";
 import { useEditorStateStore, type DrawingTool } from "../state/editorStateStore";
 import { commitZones } from "./commit-zones";
 import { bandRows, brushCells } from "./lib/brush";

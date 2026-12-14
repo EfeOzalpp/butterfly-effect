@@ -1,5 +1,5 @@
-import type { PlacementZone } from "../../../scene-canvas/scene-rules/placement-rules";
-import type { DeviceType } from "../../../scene-canvas/shared/responsiveness";
+import type { PlacementZone } from "../../../canvas-engine-2.5d/scene-rules/placement-rules";
+import type { DeviceType } from "../../../canvas-engine-2.5d/shared/responsiveness";
 
 type QuestionButtonPlacement = Omit<PlacementZone, "count"> & {
   w: number;

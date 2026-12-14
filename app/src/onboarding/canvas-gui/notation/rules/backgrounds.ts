@@ -1,12 +1,12 @@
 // src/onboarding/canvas-gui/notation/rules/backgrounds.ts
 // Backgrounds tab rules: backgrounds/onboarding.ts's ONBOARDING_BACKGROUNDS.
-//   { darkMode, temperate: { light, dark }, desert: { light, dark } }, each a BackgroundSpec.
+//   { darkMode, temperate: { light, dark }, desert: { light, dark }, winter: { light, dark } }, each a BackgroundSpec.
 // darkMode (true/false) puts the editor canvas in night or day mode without the app theme.
 // Checks only what backgrounds/types.ts allows: the right keys, value kinds and literals,
 // and colours the engine's own parser (parseCssColor) can read. No extra rules on values.
 
-import type { OnboardingBackgrounds } from "../../../../scene-canvas/scene-rules/backgrounds/onboarding";
-import { SCENE_PRESETS } from "../../../../scene-canvas/scene-rules/lookup";
+import type { OnboardingBackgrounds } from "../../../../canvas-engine-2.5d/scene-rules/backgrounds/onboarding";
+import { SCENE_PRESETS } from "../../../../canvas-engine-2.5d/scene-rules/lookup";
 import { checkSchema, join, type Field, type Read, type SchemaCheck } from "../lib/schema";
 import { parseNotation } from "../lib/parse";
 
@@ -77,7 +77,7 @@ export function checkBackgroundsNotation(text: string): BackgroundsCheck {
       stars: { read: stars, optional: true },
     });
 
-    // grouped by preset: { darkMode, temperate: { light, dark }, desert: { light, dark } }
+    // grouped by preset: { darkMode, temperate: { light, dark }, desert: { light, dark }, winter: { light, dark } }
     const dayAndNight = object({ light: { read: background }, dark: { read: background } });
     return object({
       darkMode: { read: boolean },

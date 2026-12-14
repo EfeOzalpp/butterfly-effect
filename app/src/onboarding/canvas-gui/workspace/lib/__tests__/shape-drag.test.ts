@@ -1,6 +1,6 @@
-import type { EngineFieldItem } from "../../../../../scene-canvas/runtime/engine/types";
-import { zoneSpotItemId } from "../../../../../scene-canvas/scene-logic/composeField";
-import type { EditorZone } from "../../../../../scene-canvas/scene-rules/placement-rules/editorZones";
+import type { EngineFieldItem } from "../../../../../canvas-engine-2.5d/runtime/engine/types";
+import { zoneSpotItemId } from "../../../../../canvas-engine-2.5d/scene-logic/composeField";
+import type { EditorZone } from "../../../../../canvas-engine-2.5d/scene-rules/placement-rules/editorZones";
 import {
   baseCentre,
   footprintAt,
